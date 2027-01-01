@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/static/backup.css">
   <link rel="stylesheet" href="/static/styles.css?v=13" />
   <link rel="stylesheet" href="/static/rooms.css?v=29" />
-<link rel="stylesheet" href="/static/room-furnishings.css?v=5" />
+<link rel="stylesheet" href="/static/room-furnishings.css?v=9" />
   <link rel="stylesheet" href="/static/paper-agenda.css?v=1" />
 <link rel="stylesheet" href="/static/connections.css?v=2" />
 <link rel="stylesheet" href="/static/relax.css?v=7" />
@@ -63,6 +63,12 @@
       <button class="hud-btn" data-view-target="scaffale" title="Archivio da conservare sullo scaffale (4)">
         Scaffale <span class="hud-count" id="countScaffale">0</span>
       </button>
+  <button type="button" class="hud-btn archive-nav" data-view-target="archivio" title="Apri l’Archivio dei faldoni">
+    <span aria-hidden="true">▤</span><span class="">Archivio</span>
+  </button>
+  <button type="button" class="hud-btn md-nav" data-view-target="mdeditor" title="Apri MD Editor">
+    <span class="md-nav-icon" aria-hidden="true">M↓</span><span class="">MD</span>
+  </button>
     </nav>
 
     <div class="hud-actions">
@@ -99,16 +105,11 @@
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
     <span class="wing-nav-label">Collegamenti</span>
   </button>
-  <button type="button" class="wing-nav-btn archive-nav" data-view-target="archivio" title="Apri l’Archivio dei faldoni">
-    <span aria-hidden="true">▤</span><span class="wing-nav-label">Archivio</span>
-  </button>
   <button class="wing-nav-btn right" id="btnGoRight" title="Spostati a destra: Divano e Galleria Foto (→)" aria-label="Vai a destra">
     <span class="wing-nav-label">Relax</span>
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
   </button>
-  <button type="button" class="wing-nav-btn md-nav" data-view-target="mdeditor" title="Apri MD Editor">
-    <span class="md-nav-icon" aria-hidden="true">M↓</span><span class="wing-nav-label">MD</span>
-  </button>
+
 
 
   <!-- Back button when zoomed into a zone -->
@@ -1510,7 +1511,7 @@
   <!-- Toast notifications -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-<script src="/static/app.js?v=31"></script>
+<script src="/static/app.js?v=33"></script>
   <script src="/static/connections.js?v=1"></script>
 <script src="/static/relax.js?v=5"></script>
   <script src="/static/choices/js/lib/markdown-engine.js"></script>
@@ -1576,6 +1577,8 @@
   <script src="/static/appearance.js?v=2"></script>
 </body>
 </html>
+
+
 
 
 

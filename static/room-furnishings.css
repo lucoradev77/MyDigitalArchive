@@ -10,3 +10,98 @@ body[data-view="room"][data-desk-hidden="true"] .room-shredder{display:block}
 body:not([data-view="room"]) .room-shredder,body:not([data-view="room"]) .room-chair{display:none}
 @media(max-width:980px){.room-shredder{left:56%;width:55px}.room-chair{width:90px}}
 @media(prefers-reduced-motion:reduce){.room-chair,.room-shredder{transition:none}}
+
+/* Profondità dei mobili, con il lato destro visibile dalla stanza. */
+.scaffale .shelf-frame,
+.mobile-cabinet .cabinet-body {
+  isolation:isolate;
+}
+.scaffale .shelf-frame::after,
+.mobile-cabinet .cabinet-body::after {
+  content:"";
+  position:absolute;
+  top:-5px;
+  bottom:-5px;
+  left:100%;
+  width:clamp(10px,1.35vw,26px);
+  clip-path:polygon(0 0,100% 1.8%,100% 97%,0 100%);
+  background:
+    linear-gradient(90deg,#32201699,transparent 70%),
+    repeating-linear-gradient(0deg,#573925 0 3px,#60402b 4px 8px,#593a26 9px 13px);
+  pointer-events:none;
+}
+.scaffale .shelf-frame {
+  background:
+    linear-gradient(90deg,#160d08 0%,transparent 12%,transparent 90%,#100a06 100%),
+    linear-gradient(180deg,#291a11,#180f0a);
+  border-left-color:#795136;
+  border-right-color:#43291a;
+  box-shadow:inset 0 16px 30px #0009, 8px 18px 30px #0007;
+}
+.scaffale .shelf-crown,
+.mobile-cabinet .cabinet-top {
+  background:linear-gradient(180deg,#bd9063 0%,#8c603d 45%,#553420 100%);
+  box-shadow:0 5px 8px #0007, inset 0 1px 0 #e6bd8b88;
+}
+.scaffale .shelf-plank,
+.scaffale .shelf-base {
+  position:relative;
+  background:linear-gradient(180deg,#bb9164 0%,#91633d 22%,#604029 80%,#3b2518 100%);
+  box-shadow:0 6px 10px #0008;
+}
+.scaffale .shelf-row {
+  background:linear-gradient(180deg,#0005,transparent 28%);
+  box-shadow:inset 12px 0 14px -10px #000c,inset -12px 0 14px -10px #000c;
+}
+.mobile-cabinet .cabinet-body {
+  border-color:#795137 #442b1b #4d301e #896045;
+  box-shadow:8px 18px 32px #0007;
+}
+.mobile-cabinet .cabinet-door {
+  background:
+    linear-gradient(105deg,#fff2 0%,transparent 35%,#25140b22 100%),
+    repeating-linear-gradient(0deg,#805538 0 2px,#886041 3px 22px,#805638 23px 24px);
+  box-shadow:inset 3px 3px 5px #e6bb8244,inset -5px -5px 12px #29180e66;
+}
+.mobile-cabinet .door-panel {
+  border-color:#42291b99;
+  box-shadow:0 1px 1px #e6b98788,inset 2px 2px 5px #3c251a55;
+}
+/* Gli oggetti sul piano sono esterni alla superficie illuminata della stanza. */
+.room-chair,.room-shredder {transition:filter .45s ease,transform .52s var(--ease-cinematic),opacity .4s}
+body.room-light-off .room-chair,
+body.room-light-off .room-shredder {
+  filter:brightness(.46) saturate(.78) drop-shadow(0 5px 6px #0007);
+}
+body.room-light-off:not(.desk-lamp-off) .room-chair {
+  filter:brightness(.57) saturate(.8) drop-shadow(0 5px 6px #0007);
+}
+body.room-light-off .room-shredder:hover,
+body.room-light-off .room-shredder:focus-visible {
+  filter:brightness(.65) saturate(.8) drop-shadow(0 0 6px #dca35b88);
+}
+/* Navigazione nella barra superiore. */
+@media(min-width:1200px) {
+  .hud-top .hud-nav {transform:translateX(-12px)}
+}
+.hud-nav .archive-nav,.hud-nav .md-nav {white-space:nowrap}
+.hud-nav .md-nav-icon {color:var(--brass)}
+/* Piccolo spostamento dell'interruttore verso l'interno della parete. */
+body .wall-back .room-light-switch {margin-left:0; right:calc(6.7% - 18px)}
+@media(prefers-reduced-motion:reduce) {
+  .room-chair,.room-shredder {transition:none}
+}
+
+@media(max-width:1450px) {
+  .hud-top .hud-nav {gap:2px; padding:5px}
+  .hud-top .hud-nav .hud-btn {padding:7px 8px}
+}
+@media(max-width:1100px) {
+  .hud-top {flex-wrap:wrap}
+  .hud-top .hud-nav {order:3; max-width:100%; overflow-x:auto}
+}
+@media(max-width:600px) {
+  .hud-top {left:8px; right:8px; gap:6px}
+  .hud-top .hud-nav {width:100%; border-radius:18px}
+  .hud-top .hud-nav .hud-btn {flex-shrink:0}
+}
