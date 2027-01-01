@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MyDigitalArchive: il tuo archivio digitale privato in una stanza interattiva. Open source e gratuito.">
+  <meta name="theme-color" content="#101712">
+  <title>MyDigitalArchive — Il tuo archivio, a modo tuo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101712;
+      --panel: #18231d;
+      --panel-light: #202e26;
+      --line: #34463a;
+      --text: #f0f3e8;
+      --muted: #b2bdae;
+      --accent: #c8d99a;
+      --accent-dark: #9eb573;
+      --warm: #d7a977;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% -18%, #344535 0, transparent 56%),
+        var(--bg);
+      color: var(--text);
+      font: 16px/1.65 "Segoe UI", system-ui, sans-serif;
+    }
+    a { color: inherit; }
+    .wrap { width: min(1080px, calc(100% - 40px)); margin: auto; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 22px 0;
+      border-bottom: 1px solid #ffffff16;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; }
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid #c8d99a70;
+      border-radius: 12px;
+      background: #c8d99a12;
+      color: var(--accent);
+      font-size: 22px;
+    }
+    nav { display: flex; align-items: center; gap: 22px; color: var(--muted); font-size: .92rem; }
+    nav a { text-decoration: none; }
+    nav a:hover, nav a:focus-visible { color: var(--accent); }
+    .languages { display: flex; gap: 5px; }
+    .languages button {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 5px 9px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .languages button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+    main { padding-bottom: 64px; }
+    .hero { max-width: 800px; margin: auto; padding: 76px 0 42px; text-align: center; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #c8d99a50;
+      border-radius: 99px;
+      padding: 5px 13px;
+      color: var(--accent);
+      background: #c8d99a0e;
+      font-size: .83rem;
+      font-weight: 650;
+    }
+    h1 { margin: 20px 0 14px; font-size: clamp(2.4rem, 6vw, 4.7rem); line-height: 1.06; letter-spacing: -.045em; }
+    h1 span { color: var(--accent); }
+    .hero-copy { max-width: 670px; margin: 0 auto; color: var(--muted); font-size: 1.12rem; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 48px;
+      padding: 10px 20px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel-light);
+      color: var(--text);
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform .15s ease, border-color .15s ease;
+    }
+    .button:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .button.primary { border-color: var(--accent); background: var(--accent); color: #172019; }
+    .release-note { margin: 12px 0 0; color: var(--muted); font-size: .85rem; }
+    .room {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 30px auto 68px;
+      padding: 28px;
+      border: 1px solid #ffffff18;
+      border-radius: 20px;
+      background:
+        linear-gradient(180deg, #29362a 0 12%, #18231d 12% 100%);
+      box-shadow: 0 26px 90px #0005;
+    }
+    .room:before {
+      position: absolute;
+      top: 12%;
+      right: 7%;
+      left: 7%;
+      height: 1px;
+      background: #c8d99a50;
+      content: "";
+    }
+    .zone {
+      position: relative;
+      min-height: 168px;
+      padding: 21px;
+      border: 1px solid #ffffff18;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #26342a, #19231d);
+    }
+    .zone-icon { color: var(--warm); font-size: 1.65rem; }
+    .zone h2 { margin: 9px 0 4px; font-size: 1.08rem; }
+    .zone p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .section-heading { margin: 0 0 22px; text-align: center; font-size: 1.8rem; }
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .feature {
+      padding: 22px;
+      border: 1px solid #ffffff16;
+      border-radius: 13px;
+      background: var(--panel);
+    }
+    .feature-icon { font-size: 1.45rem; }
+    .feature h3 { margin: 8px 0 5px; font-size: 1.03rem; }
+    .feature p { margin: 0; color: var(--muted); font-size: .91rem; }
+    .privacy {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 16px;
+      align-items: start;
+      margin-top: 48px;
+      padding: 24px;
+      border: 1px solid #c8d99a45;
+      border-radius: 14px;
+      background: #c8d99a0b;
+    }
+    .privacy-icon { color: var(--accent); font-size: 1.7rem; }
+    .privacy h2 { margin: 0 0 5px; font-size: 1.12rem; }
+    .privacy p { margin: 0; color: var(--muted); }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 24px 0 34px;
+      border-top: 1px solid #ffffff16;
+      color: var(--muted);
+      font-size: .87rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    @media (max-width: 720px) {
+      header { flex-direction: column; }
+      nav { justify-content: center; flex-wrap: wrap; gap: 14px; }
+      .hero { padding-top: 54px; }
+      .room, .features { grid-template-columns: 1fr; }
+      .room { padding: 19px; }
+      .zone { min-height: auto; }
+      footer { flex-direction: column; text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *:before, *:after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#" aria-label="MyDigitalArchive home">
+        <span class="brand-mark" aria-hidden="true">▤</span>
+        <span>MyDigitalArchive</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#features" data-i18n="navFeatures">Funzioni</a>
+        <a href="https://github.com/lucoradev77/MyDigitalArchive" target="_blank" rel="noopener noreferrer" data-i18n="navSource">Codice sorgente</a>
+        <a href="https://github.com/lucoradev77/MyDigitalArchive/releases" target="_blank" rel="noopener noreferrer" data-i18n="navReleases">Release</a>
+        <div class="languages" role="group" aria-label="Language">
+          <button type="button" lang="it" data-lang="it" aria-pressed="true">IT</button>
+          <button type="button" lang="en" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow" data-i18n="eyebrow">OPEN SOURCE · LICENZA MIT · WINDOWS</div>
+        <h1 data-i18n-html="title">Il tuo archivio.<br><span>A modo tuo.</span></h1>
+        <p class="hero-copy" data-i18n="intro">Organizza documenti, faldoni, appunti e strumenti in una stanza digitale interattiva. Un archivio personale, locale e pronto da configurare.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/lucoradev77/MyDigitalArchive/releases/latest/download/MyDigitalArchive-Windows-x64.zip">
+            <span aria-hidden="true">↓</span><span data-i18n="download">Scarica per Windows 64-bit</span>
+          </a>
+          <a class="button" href="https://github.com/lucoradev77/MyDigitalArchive" target="_blank" rel="noopener noreferrer">
+            <span aria-hidden="true">⌘</span><span data-i18n="sourceButton">Esplora il progetto</span>
+          </a>
+        </div>
+        <p class="release-note" data-i18n="releaseNote">Download gratuito dalla release GitHub più recente · ZIP portatile, nessun dato incluso</p>
+      </section>
+
+      <section class="room" aria-label="Digital archive areas">
+        <article class="zone">
+          <div class="zone-icon" aria-hidden="true">⌂</div>
+          <h2 data-i18n="deskTitle">La scrivania</h2>
+          <p data-i18n="deskText">Pratiche attive, note e strumenti che scegli tu.</p>
+        </article>
+        <article class="zone">
+          <div class="zone-icon" aria-hidden="true">▤</div>
+          <h2 data-i18n="cabinetTitle">Il mobile</h2>
+          <p data-i18n="cabinetText">Faldoni importanti, sempre a portata di mano.</p>
+        </article>
+        <article class="zone">
+          <div class="zone-icon" aria-hidden="true">▥</div>
+          <h2 data-i18n="shelfTitle">Lo scaffale</h2>
+          <p data-i18n="shelfText">Documenti da conservare e consultare nel tempo.</p>
+        </article>
+      </section>
+
+      <section id="features">
+        <h2 class="section-heading" data-i18n="featuresTitle">Tutto in un unico spazio</h2>
+        <div class="features">
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">📁</div>
+            <h3 data-i18n="featureFoldersTitle">I tuoi faldoni</h3>
+            <p data-i18n="featureFoldersText">Collega cartelle locali, percorsi di rete o archivi cloud.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">⌕</div>
+            <h3 data-i18n="featureSearchTitle">Ricerca e anteprime</h3>
+            <p data-i18n="featureSearchText">Trova file e consulta PDF, immagini, documenti e testi.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">✎</div>
+            <h3 data-i18n="featureOcrTitle">OCR e appunti</h3>
+            <p data-i18n="featureOcrText">Estrai testo, crea promemoria e organizza i tuoi taccuini.</p>
+          </article>
+        </div>
+      </section>
+
+      <aside class="privacy">
+        <div class="privacy-icon" aria-hidden="true">◈</div>
+        <div>
+          <h2 data-i18n="privacyTitle">Parte vuoto. Resta tuo.</h2>
+          <p data-i18n="privacyText">La prima esecuzione crea un archivio pulito: nessun database, documento demo o programma esterno preconfigurato. I contenuti sono conservati localmente sul tuo computer.</p>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <span data-i18n="footer">MyDigitalArchive è un progetto open source distribuito con licenza MIT.</span>
+      <a href="https://github.com/lucoradev77/MyDigitalArchive" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </footer>
+  </div>
+  <script>
+    const translations = {
+      it: {
+        navFeatures: "Funzioni", navSource: "Codice sorgente", navReleases: "Release",
+        eyebrow: "OPEN SOURCE · LICENZA MIT · WINDOWS",
+        title: "Il tuo archivio.<br><span>A modo tuo.</span>",
+        intro: "Organizza documenti, faldoni, appunti e strumenti in una stanza digitale interattiva. Un archivio personale, locale e pronto da configurare.",
+        download: "Scarica per Windows 64-bit", sourceButton: "Esplora il progetto",
+        releaseNote: "Download gratuito dalla release GitHub più recente · ZIP portatile, nessun dato incluso",
+        deskTitle: "La scrivania", deskText: "Pratiche attive, note e strumenti che scegli tu.",
+        cabinetTitle: "Il mobile", cabinetText: "Faldoni importanti, sempre a portata di mano.",
+        shelfTitle: "Lo scaffale", shelfText: "Documenti da conservare e consultare nel tempo.",
+        featuresTitle: "Tutto in un unico spazio",
+        featureFoldersTitle: "I tuoi faldoni", featureFoldersText: "Collega cartelle locali, percorsi di rete o archivi cloud.",
+        featureSearchTitle: "Ricerca e anteprime", featureSearchText: "Trova file e consulta PDF, immagini, documenti e testi.",
+        featureOcrTitle: "OCR e appunti", featureOcrText: "Estrai testo, crea promemoria e organizza i tuoi taccuini.",
+        privacyTitle: "Parte vuoto. Resta tuo.",
+        privacyText: "La prima esecuzione crea un archivio pulito: nessun database, documento demo o programma esterno preconfigurato. I contenuti sono conservati localmente sul tuo computer.",
+        footer: "MyDigitalArchive è un progetto open source distribuito con licenza MIT."
+      },
+      en: {
+        navFeatures: "Features", navSource: "Source code", navReleases: "Releases",
+        eyebrow: "OPEN SOURCE · MIT LICENSE · WINDOWS",
+        title: "Your archive.<br><span>Your way.</span>",
+        intro: "Organize documents, folders, notes, and tools in an interactive digital room. A personal, local archive ready for you to set up.",
+        download: "Download for Windows 64-bit", sourceButton: "Explore the project",
+        releaseNote: "Free download from the latest GitHub release · Portable ZIP, no personal data included",
+        deskTitle: "The desk", deskText: "Active work, notes, and the tools you choose.",
+        cabinetTitle: "The cabinet", cabinetText: "Important folders, always close at hand.",
+        shelfTitle: "The shelf", shelfText: "Documents to preserve and revisit over time.",
+        featuresTitle: "Everything in one place",
+        featureFoldersTitle: "Your folders", featureFoldersText: "Connect local folders, network paths, or cloud archives.",
+        featureSearchTitle: "Search and previews", featureSearchText: "Find files and preview PDFs, images, documents, and text.",
+        featureOcrTitle: "OCR and notes", featureOcrText: "Extract text, create reminders, and organize notebooks.",
+        privacyTitle: "Starts empty. Stays yours.",
+        privacyText: "The first run creates a clean archive: no database, demo documents, or preconfigured external programs. Your content is stored locally on your computer.",
+        footer: "MyDigitalArchive is an open-source project distributed under the MIT License."
+      }
+    };
+    document.querySelectorAll("[data-lang]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const language = button.dataset.lang;
+        document.documentElement.lang = language;
+        document.querySelectorAll("[data-i18n]").forEach((element) => {
+          element.textContent = translations[language][element.dataset.i18n];
+        });
+        document.querySelectorAll("[data-i18n-html]").forEach((element) => {
+          element.innerHTML = translations[language][element.dataset.i18nHtml];
+        });
+        document.querySelectorAll("[data-lang]").forEach((option) => {
+          option.setAttribute("aria-pressed", String(option === button));
+        });
+      });
+    });
+  </script>
+</body>
+</html>

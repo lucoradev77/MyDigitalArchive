@@ -1,0 +1,103 @@
+.room-portals{display:flex;gap:14px;flex-wrap:wrap}
+.room-portals button{min-width:170px;text-align:left;padding:14px 20px;border:1px solid #977244;border-radius:12px;background:linear-gradient(145deg,#493425,#241c18);color:#f5e1bb;cursor:pointer;box-shadow:0 6px 16px #0005;transition:transform .2s}
+.room-portals button:hover{transform:translateY(-4px)}
+.room-portals span{font-size:24px;float:left;margin-right:12px}
+.room-portals strong,.room-portals small{display:block}
+.room-portals small{opacity:.75;margin-top:4px}
+.zone-plaque{position:relative}
+.plaque-group{position:relative;display:inline-flex;align-items:center;margin-bottom:8px}
+.scaffale .plaque-group{align-self:center}
+.plaque-group .zone-plaque{margin:0}
+.plaque-rename{position:absolute;left:100%;top:50%;transform:translateY(-50%);background:#d6a559;color:#24180d;border:1px solid #edc681;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;opacity:0;cursor:pointer;box-shadow:0 2px 6px #0008;z-index:5}
+.plaque-group:hover .plaque-rename,.plaque-group:focus-within .plaque-rename{opacity:1}
+@media(hover:none){.plaque-rename{opacity:1}}
+#renamePlaqueDialog{border:1px solid #ad8954;border-radius:12px;background:#282019;color:#f5e1bb;padding:24px;min-width:min(360px,90vw)}
+#renamePlaqueForm{display:grid;gap:12px}
+#renamePlaqueForm input{padding:10px;border-radius:6px;border:1px solid #ad8954}
+#renamePlaqueDialog::backdrop{background:#0008}
+.extra-room[hidden]{display:none!important}
+.extra-room{position:fixed;inset:0;z-index:45;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#345363,#14232c 65%,#101a23);color:#f2e5cf;padding:24px 5vw}
+.extra-header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid #b18b5555;padding-bottom:16px}
+.extra-header h1{margin:0;font:36px Georgia,serif}
+.extra-header small{color:#d8b77c;letter-spacing:2px}
+.reading-intro{font:italic 18px Georgia,serif;color:#d4be9e}
+.library-tools{display:flex;align-items:end;gap:16px;flex-wrap:wrap;margin:18px 0;color:#e5cfaa}
+.library-tools label{display:grid;gap:6px;font-size:13px;font-weight:600}
+.library-tools label:first-child{flex:1;min-width:190px}
+.library-tools input,.library-tools select{box-sizing:border-box;padding:10px 12px;border:1px solid #977244;border-radius:8px;background:#1a2932;color:#f2e5cf;font:inherit}
+.library-tools input:focus,.library-tools select:focus{outline:2px solid #d6a559;outline-offset:2px}
+#bookResultCount{padding:10px 0;font-size:13px;color:#d4be9e}
+.book-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:26px 20px;padding:24px 20px;background:repeating-linear-gradient(to bottom,transparent 0px,transparent 265px,#775039 267px,#462e20 281px,transparent 284px);border:1px solid #694a34;border-radius:14px}
+.book-card{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;text-align:center}
+.book-cover{width:128px;height:185px;position:relative;border:0;border-radius:3px 8px 8px 3px;overflow:hidden;cursor:pointer;box-shadow:5px 7px 12px #0008;background:hsl(var(--cover-hue) 35% 29%);color:#f8e2ad;transition:transform .2s}
+.book-cover:hover{transform:translateY(-5px) rotate(-1deg)}
+.cover-fallback{position:absolute;inset:7px;border:1px solid #e8c67b88;display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:8px;font:18px Georgia,serif}
+.book-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.remove-book{border:0;background:none;color:#d9bd8f;cursor:pointer;opacity:0}
+.book-card:hover .remove-book,.remove-book:focus{opacity:1}
+.empty-books{grid-column:1/-1;text-align:center;padding:35px;font:20px Georgia,serif}
+.board-room{padding:0;display:flex;flex-direction:column;background:#17212b}
+.board-room .extra-header{padding:8px 16px}
+#boardFrame{width:100%;flex:1;border:0;min-height:0}
+#bookReader{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#eee3cf;color:#32281e}
+#bookReader[open]{display:flex;flex-direction:column}
+#bookReader header{display:flex;align-items:center;gap:12px;padding:10px 18px;background:#d6c3a2}
+#readerFrame{flex:1;width:100%;border:0}
+/* Ricerca compatta e bordo della scrivania */
+#cameraHint{display:none!important}
+#btnOpenHome .search-accessible-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#btnOpenHome{padding:7px;gap:0}
+.desk-tools-dock{grid-column:1;min-width:0;max-width:100%;box-sizing:border-box;padding:5px 10px;overflow:hidden}
+.desk-tools-dock .dock-items{min-width:0;overflow-x:auto;flex-wrap:nowrap}
+.desk-gadgets .desk-decor-row{grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) 60px}
+.desk-gadgets .desk-notebooks{min-width:0;padding:8px;gap:6px}
+.desk-gadgets .desk-notebooks svg{width:26px;flex-shrink:0}
+.desk-board-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1px solid #a87d45;border-radius:12px;background:linear-gradient(145deg,#443123,#251b14);color:#eac98c;cursor:pointer;min-width:0}
+.desk-board-link span{font-size:24px}
+#openWindowsStartup{width:38px;height:34px;padding:5px;margin:0;align-self:flex-end;justify-content:center}
+#openWindowsStartup svg{width:20px;height:20px}
+#openWindowsStartup span{display:none}
+.desk-gadgets .desk-decor-row{grid-template-columns:1fr 82px}
+.desk-gadgets .desk-notebooks{padding:10px 14px;gap:12px}
+.desk-gadgets .desk-notebooks svg{width:36px}
+.desk-utility-row{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px}
+.desk-utility-row .desk-board-link{flex:1;flex-direction:row;gap:8px;min-height:34px;padding:5px 10px;border-radius:8px}
+.desk-utility-row .desk-board-link span{font-size:17px}
+.desk-utility-row #openWindowsStartup{flex:0 0 38px;align-self:center}
+.desk-expand-hint{display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-top:1px solid #c99a4a55;background:transparent;color:#d4be9e;font-size:10px;padding:3px 4px;cursor:pointer}
+.desk-expand-hint span{font-size:15px;line-height:1}
+.desk-expand-hint:hover{color:#f5d69c;border-color:#c99a4a}
+body[data-view="scrivania"] .desk-expand-hint{display:none}
+.help-fab{bottom:26px}
+/* Superfici scure nel tema Chiaro */
+body[data-theme="chiaro"] .zone-plaque{color:#f7ead5}
+body[data-theme="chiaro"] .desk-plaque .plaque-tag{color:#9fe0c0}
+.wall-deadline-calendar{position:absolute;left:56%;top:44%;width:8.7%;min-width:76px;max-width:155px;padding:10px 5px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;border:3px solid #715034;border-radius:7px;background:linear-gradient(155deg,#392c22,#1d1712);color:#f8e8ce;box-shadow:0 10px 20px #0007,inset 0 1px 3px #d5ab6744;cursor:pointer;z-index:30;pointer-events:auto}
+.deadline-binding{width:55%;height:4px;border-radius:3px;background:linear-gradient(#e3bd78,#8e632b);margin-top:-15px;margin-bottom:3px;box-shadow:0 2px 3px #0008}
+.deadline-month{font-size:clamp(8px,.7vw,12px);text-transform:uppercase;letter-spacing:.08em;color:#e5bc7b}
+.deadline-day{font:700 clamp(25px,3vw,54px) Georgia,serif;line-height:1}
+.deadline-indicator{display:flex;align-items:center;justify-content:center;gap:5px;font-size:clamp(8px,.65vw,11px);color:#e7d6ba}
+.deadline-indicator i{width:9px;height:9px;border-radius:50%;background:var(--led);box-shadow:0 0 9px var(--led);flex-shrink:0}
+.wall-deadline-calendar[data-status=red]{--led:#ff5146}
+.wall-deadline-calendar[data-status=orange]{--led:#ffad38}
+.wall-deadline-calendar[data-status=green]{--led:#55d990}
+.wall-deadline-calendar:hover{border-color:#d6a559}
+@media(max-width:980px){.wall-deadline-calendar{display:none}}
+.wall-artwork{position:absolute;left:70%;top:16%;width:20%;height:18%;padding:5px;border:7px ridge #91663b;background:#3e281b;box-shadow:0 10px 24px #0008}
+.wall-artwork svg{width:100%;height:100%;display:block}
+#wallDeadlineCalendar.wall-deadline-calendar{position:fixed;left:57%;top:32%;z-index:35}
+body:not([data-view="room"]) #wallDeadlineCalendar{display:none}
+@media(max-width:980px){.wall-artwork,#wallDeadlineCalendar.wall-deadline-calendar{display:none}}
+.room-light-switch{position:fixed;right:14px;top:calc(50% - 65px);z-index:29;display:flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid #aa814b;border-radius:20px;background:#302319;color:#f5d69c;cursor:pointer;box-shadow:0 3px 9px #0006}
+.light-switch-icon{font-size:19px;line-height:1}
+.light-switch-track{width:26px;height:14px;background:#a77b32;border-radius:12px;padding:2px;box-sizing:border-box}
+.light-switch-track i{display:block;width:10px;height:10px;border-radius:50%;background:#fff0c8;transform:translateX(12px);box-shadow:0 0 5px #ffe4a0}
+body.room-light-off .light-switch-track{background:#56504a}
+body.room-light-off .light-switch-track i{transform:none;background:#c7beb0;box-shadow:none}
+body.room-light-off .room-viewport{filter:brightness(.45) saturate(.8)}
+body.room-light-off #wallIndexPanel,body.room-light-off #wallDeadlineCalendar{filter:brightness(.7)}
+body[data-view="destra"] .room-light-switch,body[data-view="sinistra"] .room-light-switch,body[data-view="scrivania"] .room-light-switch,body[data-view="scaffale"] .room-light-switch,body[data-view="mobile"] .room-light-switch,body.relax-immersive .room-light-switch{display:none}
+.vault-dialog{max-width:min(460px,90vw);border:1px solid #ad8954;border-radius:14px;background:#282019;color:#f5e1bb;padding:24px}
+.vault-dialog::backdrop{background:#0008}
+.vault-dialog input{width:100%;padding:8px;margin:6px 0}
+.vault-actions{display:flex;justify-content:flex-end;gap:8px}

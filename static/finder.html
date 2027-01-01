@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trova file e cartelle — My Digital Archive</title>
+<link rel="icon" href="/static/favicon.svg">
+<link rel="stylesheet" href="/static/finder.css?v=1">
+<script defer src="/static/finder.js?v=1"></script>
+</head>
+<body>
+<header><a href="/">← Home</a><div><h1>Trova file e cartelle</h1><p>Cerca nelle cartelle del computer e importa nei faldoni.</p></div></header>
+<main>
+<form id="searchForm" class="panel">
+<div class="field wide"><label for="root">Cartella di partenza</label><div class="inline"><input id="root" required placeholder="Es. C:\\Users\\Nome\\Documenti"><button type="button" id="browse">Sfoglia…</button></div></div>
+<div class="field"><label for="mode">Cerca</label><select id="mode"><option value="files">File</option><option value="folders">Cartelle</option></select></div>
+<div class="field"><label for="query">Nome contiene</label><input id="query" placeholder="Facoltativo"></div>
+<div class="field" id="extField"><label for="extensions">Estensioni</label><input id="extensions" placeholder="pdf, docx, doc oppure tutte"></div>
+<div class="field"><label for="period">Ultima modifica</label><select id="period"><option value="all">Tutti</option><option value="day">Ultimo giorno</option><option value="week">Ultima settimana</option><option value="month">Ultimo mese</option><option value="year">Ultimo anno</option><option value="date">Data specifica</option></select></div>
+<div class="field" id="dateField" hidden><label for="date">Data</label><input type="date" id="date"></div>
+<div class="field"><button class="primary" id="searchButton">Cerca nelle sottocartelle</button></div>
+</form>
+<p id="status" role="status"></p>
+<div class="workspace">
+<section class="panel results"><div class="section-head"><h2>Risultati</h2><button id="selectAll" type="button">Seleziona tutti</button></div><div id="results"></div></section>
+<aside class="panel"><h2>Anteprima</h2><div id="preview">Seleziona un risultato per vedere l’anteprima.</div></aside>
+</div>
+<section class="panel import-panel"><h2>Importa selezione</h2>
+<div class="inline"><select id="binder"><option value="">Scegli un faldone</option></select><button id="newBinder" type="button">+ Nuovo faldone</button><button class="primary" id="import" type="button">Importa</button></div>
+<p>Gli originali restano al loro posto. In caso di nomi duplicati viene aggiunto un numero.</p>
+<form id="binderForm" hidden>
+<div class="field"><label for="binderName">Nome faldone</label><input id="binderName" required></div>
+<div class="field"><label for="zone">Posizione nella stanza</label><select id="zone"><option value="scaffale">Scaffale</option><option value="scrivania">Scrivania</option><option value="mobile">Mobile</option><option value="archivio">Archivio</option></select></div>
+<div class="field wide"><label for="destPath">Cartella del nuovo faldone</label><div class="inline"><input id="destPath" required placeholder="Percorso della cartella"><button id="browseDest" type="button">Sfoglia…</button></div><label><input id="createDir" type="checkbox"> Crea la cartella se non esiste</label></div>
+<button class="primary">Crea faldone</button><button type="button" id="cancelBinder">Annulla</button>
+</form></section>
+</main>
+</body></html>

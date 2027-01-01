@@ -1,0 +1,11 @@
+.desk-backup-device{display:none;align-items:center;gap:12px;padding:8px 12px;border:1px solid #ae824b;border-radius:12px;background:#24180f;color:#f1d59d;text-align:left;cursor:pointer;flex:none}
+body[data-view="scrivania"] .desk-backup-device{display:flex}
+.desk-backup-device span{display:grid;gap:3px}.desk-backup-device small{color:#cdb897}
+.backup-dialog{width:min(560px,92vw);max-height:85vh;overflow:auto;background:#261b13;color:#f4dfbb;border:1px solid #b78a4c;border-radius:15px;padding:20px;box-shadow:0 12px 40px #0008}
+.backup-dialog::backdrop{background:#0009}
+.backup-dialog header{display:flex;justify-content:space-between;align-items:center}
+.backup-dialog label{display:grid;gap:5px;margin:10px 0}
+.backup-dialog input,.backup-dialog select,.backup-dialog button{padding:8px;border:1px solid #896a42;border-radius:7px;background:#39291d;color:#f4dfbb}
+.backup-dialog button{cursor:pointer;margin:3px 0}.backup-dialog button:disabled{opacity:.5;cursor:wait}
+.backup-dialog section{border-top:1px solid #8e6e4055;margin-top:12px;padding-top:8px}
+.backup-dialog h3{margin:5px 0}.backup-dialog #backupInventory{max-height:200px;overflow:auto}

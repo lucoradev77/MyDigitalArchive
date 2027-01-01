@@ -1,0 +1,1594 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MyDigitalArchive — La tua Stanza Archivio</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="stylesheet" href="/static/notebooks.css">
+  <link rel="stylesheet" href="/static/backup.css">
+  <link rel="stylesheet" href="/static/styles.css?v=13" />
+  <link rel="stylesheet" href="/static/rooms.css?v=29" />
+<link rel="stylesheet" href="/static/room-furnishings.css?v=5" />
+  <link rel="stylesheet" href="/static/paper-agenda.css?v=1" />
+<link rel="stylesheet" href="/static/connections.css?v=2" />
+<link rel="stylesheet" href="/static/relax.css?v=7" />
+  <link rel="stylesheet" href="/static/photos.css?v=1" />
+  <link rel="stylesheet" href="/static/archive.css?v=2" />
+  <link rel="stylesheet" href="/static/md-editor.css?v=1" />
+  <link rel="stylesheet" href="/static/desk-light.css?v=1" />
+  <script>
+    (() => {
+      const updateResolutionClass = () => {
+        const scale = window.devicePixelRatio || 1;
+        const { width } = window.screen;
+        document.documentElement.classList.toggle(
+          "below-full-hd",
+          width * scale < 1900
+        );
+      };
+      updateResolutionClass();
+      window.addEventListener("resize", updateResolutionClass);
+    })();
+  </script>
+</head>
+<body data-view="room" data-theme="studio">
+  <!-- Ambient dust motes canvas -->
+  <canvas id="dustCanvas" aria-hidden="true"></canvas>
+
+  <!-- Top minimalist floating HUD -->
+  <header class="hud-top">
+    <div class="brand" role="button" tabindex="0" data-action="view-room" title="Torna alla vista d'insieme (1)">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+          <path d="M4 10h24v17H4zM3 5h26v5H3zM12 15h8"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>My Digital Archive</strong>
+        <small>Stanza Archivio Digitale</small>
+      </span>
+    </div>
+
+    <nav class="hud-nav" aria-label="Zone della stanza">
+      <button class="hud-btn active" data-view-target="room" title="Vista seduto alla scrivania (1)">
+        <span class="hud-dot"></span> Stanza
+      </button>
+      <button class="hud-btn" data-view-target="scrivania" title="Pratiche in corso sulla scrivania (2)">
+        Scrivania <span class="hud-count" id="countScrivania">0</span>
+      </button>
+      <button class="hud-btn" data-view-target="mobile" title="Faldoni in evidenza nel mobile (3)">
+        Mobile <span class="hud-count" id="countMobile">0</span>
+      </button>
+      <button class="hud-btn" data-view-target="scaffale" title="Archivio da conservare sullo scaffale (4)">
+        Scaffale <span class="hud-count" id="countScaffale">0</span>
+      </button>
+    </nav>
+
+    <div class="hud-actions">
+      <button class="hud-action-btn" type="button" id="openAppearance" title="Scegli tema e materiali" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1a2.5 2.5 0 0 0 1.8-4.3 1.6 1.6 0 0 1 1.2-2.7h1a4 4 0 0 0 4-4c0-4-4-7-9-7Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="6.8" r="1"/><circle cx="15.5" cy="8" r="1"/></svg>
+        <span>Aspetto</span>
+      </button>
+      <button class="hud-action-btn" id="btnToggleDesk" title="Mostra o nascondi la scrivania">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="4" rx="1"/><path d="M5 15v5M19 15v5"/></svg>
+        <span id="btnToggleDeskLabel">Nascondi</span>
+      </button>
+      <button class="hud-action-btn icon-only" id="btnToggleFullscreen" title="Schermo intero (F11)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+      <button class="hud-action-btn icon-only" id="openVault" title="Cassaforte FolderEncrypt" aria-label="Cassaforte">🔐</button>
+      <button class="hud-action-btn search-trigger" id="btnOpenHome" title="Home e ricerca globale (Ctrl+K)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="search-accessible-label">Ricerca globale</span>
+      </button>
+      <button class="hud-action-btn primary" id="btnNewBinder" title="Aggiungi un nuovo faldone">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Nuovo faldone</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Subtle camera hint when in room view -->
+  <div class="camera-hint" id="cameraHint">
+    Muovi il mouse per guardarti intorno · Clicca su <strong>Scaffale</strong>, <strong>Mobile</strong> o <strong>Scrivania</strong> · <kbd>Ctrl+K</kbd> per cercare
+  </div>
+
+  <!-- Side wing navigation arrows (Left: Calendario/To-Do · Right: Relax/Galleria) -->
+  <button class="wing-nav-btn left" id="btnGoLeft" title="Apri Collegamenti (←)" aria-label="Apri Collegamenti">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+    <span class="wing-nav-label">Collegamenti</span>
+  </button>
+  <button type="button" class="wing-nav-btn archive-nav" data-view-target="archivio" title="Apri l’Archivio dei faldoni">
+    <span aria-hidden="true">▤</span><span class="wing-nav-label">Archivio</span>
+  </button>
+  <button class="wing-nav-btn right" id="btnGoRight" title="Spostati a destra: Divano e Galleria Foto (→)" aria-label="Vai a destra">
+    <span class="wing-nav-label">Relax</span>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
+  </button>
+  <button type="button" class="wing-nav-btn md-nav" data-view-target="mdeditor" title="Apri MD Editor">
+    <span class="md-nav-icon" aria-hidden="true">M↓</span><span class="wing-nav-label">MD</span>
+  </button>
+
+
+  <!-- Back button when zoomed into a zone -->
+  <button class="back-to-room" id="btnBackRoom" data-action="view-room">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+    Torna alla scrivania
+  </button>
+
+  <!-- ==================== FIRST-PERSON 3D ARCHIVE ROOM ==================== -->
+  <main class="room-viewport" id="roomViewport">
+    <div class="room-camera" id="roomCamera">
+      <div class="room-stage" id="roomStage">
+
+        <!-- Back Wall & Architecture -->
+        <div class="wall-back">
+          <div class="wainscoting"></div>
+          <div class="sunbeam-wash"></div>
+          <div class="lamp-wall-glow"></div>
+
+          <button type="button" class="room-light-switch" id="roomLightSwitch" role="switch" aria-checked="true" aria-label="Luce della stanza" title="Spegni la luce della stanza">
+            <span class="light-switch-track" aria-hidden="true"><i></i></span>
+          </button>
+
+          <!-- Wall decorative window (left) — dynamically colored by time of day -->
+          <div class="studio-window" id="studioWindow" title="Finestra">
+            <div class="window-glass">
+              <div class="window-celestial" aria-hidden="true"></div>
+              <div class="window-stars" aria-hidden="true"></div>
+              <div class="window-mullion-v"></div>
+              <div class="window-mullion-h"></div>
+            </div>
+            <div class="window-sill"></div>
+          </div>
+
+          <!-- Framed Home / Index Board on the wall -->
+          <div class="wall-artwork" aria-label="Dipinto di un paesaggio montano" role="img">
+            <svg viewBox="0 0 360 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs><linearGradient id="paintingSky" x2="0" y2="1"><stop stop-color="#637b87"/><stop offset=".65" stop-color="#e7b779"/><stop offset="1" stop-color="#ba7953"/></linearGradient></defs>
+              <rect width="360" height="130" fill="url(#paintingSky)"/>
+              <circle cx="264" cy="35" r="20" fill="#ffe2a4"/>
+              <path d="M0 85L62 25 113 72 176 18 250 83 307 44 360 76V130H0Z" fill="#65717a"/>
+              <path d="M132 55L176 18 207 49 177 38Z" fill="#d0c3aa"/>
+              <path d="M0 91Q45 57 112 86T229 77T360 75V130H0Z" fill="#405650"/>
+              <path d="M0 106Q70 83 155 102T360 93V130H0Z" fill="#263e3a"/>
+              <path d="M0 120Q105 98 210 113T360 108V130H0Z" fill="#334b45"/>
+            </svg>
+          </div>
+
+          <!-- ===== SCAFFALE (Bookshelf — Da conservare) ===== -->
+          <section class="furniture scaffale" id="zoneScaffale" aria-label="Scaffale archivio da conservare">
+            <div class="plaque-group">
+            <button class="zone-plaque" data-view-target="scaffale">
+              <span class="plaque-tag">DA CONSERVARE</span>
+              <strong>Scaffale Archivio</strong>
+            </button>
+            <button type="button" class="plaque-rename" data-rename-zone="scaffale" aria-label="Rinomina scaffale" title="Rinomina scaffale">✎</button>
+            </div>
+            <div class="shelf-frame">
+              <div class="shelf-crown">
+                <!-- Decorative Plant 1: Trailing Pothos on left -->
+                <div class="furniture-plant plant-shelf-left" aria-hidden="true">
+                  <svg viewBox="0 0 84 72" width="66" height="58">
+                    <path d="M22 36 C16 20, 4 18, 8 10 C18 8, 26 20, 28 34 Z" fill="#3d7a4f"/>
+                    <path d="M28 34 C22 14, 34 4, 40 6 C42 18, 34 28, 32 36 Z" fill="#4f9460"/>
+                    <path d="M32 35 C42 18, 56 16, 54 8 C44 10, 34 22, 30 35 Z" fill="#346b44"/>
+                    <path d="M18 38 C10 42, 8 56, 14 66 C18 58, 16 48, 22 42 Z" fill="#4c915d"/>
+                    <path d="M21 40 C20 50, 24 62, 18 70" fill="none" stroke="#2f5e3c" stroke-width="2" stroke-linecap="round"/>
+                    <ellipse cx="17" cy="54" rx="5.5" ry="3.2" transform="rotate(-35 17 54)" fill="#58a369"/>
+                    <ellipse cx="13" cy="64" rx="4.5" ry="2.8" transform="rotate(28 13 64)" fill="#3f7f51"/>
+                    <polygon points="18,36 46,36 42,58 22,58" fill="#a85c3a"/>
+                    <rect x="16" y="33" width="32" height="5" rx="2" fill="#bd6c46"/>
+                    <rect x="19" y="38" width="26" height="2" fill="#7c4026" opacity="0.5"/>
+                  </svg>
+                </div>
+                <!-- Decorative Plant 2: Compact Fern/Succulent on right -->
+                <div class="furniture-plant plant-shelf-right" aria-hidden="true">
+                  <svg viewBox="0 0 64 56" width="52" height="46">
+                    <path d="M32 30 C24 18, 12 18, 10 12 C20 10, 28 18, 32 28 Z" fill="#48875a"/>
+                    <path d="M32 30 C40 18, 52 18, 54 12 C44 10, 36 18, 32 28 Z" fill="#3a734b"/>
+                    <path d="M32 28 C28 14, 30 6, 32 4 C34 6, 36 14, 32 28 Z" fill="#5da66e"/>
+                    <path d="M32 30 C18 26, 8 28, 6 22 C16 20, 24 24, 32 29 Z" fill="#559b65"/>
+                    <path d="M32 30 C46 26, 56 28, 58 22 C48 20, 40 24, 32 29 Z" fill="#448254"/>
+                    <polygon points="18,30 46,30 42,50 22,50" fill="#c7b8a1"/>
+                    <rect x="16" y="27" width="32" height="5" rx="2" fill="#d9cbb5"/>
+                    <rect x="19" y="32" width="26" height="2" fill="#9a8b74" opacity="0.45"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="shelf-row" id="shelfRow1" data-zone-click="scaffale"></div>
+              <div class="shelf-plank"></div>
+              <div class="shelf-row" id="shelfRow2" data-zone-click="scaffale"></div>
+              <div class="shelf-plank"></div>
+              <div class="shelf-row" id="shelfRow3" data-zone-click="scaffale"></div>
+              <div class="shelf-base"></div>
+            </div>
+          </section>
+
+          <!-- ===== MOBILE CON FALDONI (Cabinet — In evidenza) ===== -->
+          <section class="furniture mobile-cabinet" id="zoneMobile" aria-label="Mobile con faldoni in evidenza">
+            <div class="plaque-group">
+            <button class="zone-plaque" data-view-target="mobile">
+              <span class="plaque-tag amber">IN EVIDENZA</span>
+              <strong>Mobile Faldoni</strong>
+            </button>
+            <button type="button" class="plaque-rename" data-rename-zone="mobile" aria-label="Rinomina mobile" title="Rinomina mobile">✎</button>
+            </div>
+
+            <div class="cabinet-body" id="cabinetBody">
+              <div class="cabinet-top">
+                <!-- Decorative Plant: Monstera / Leafy plant on top of cabinet -->
+                <div class="furniture-plant plant-cabinet" aria-hidden="true">
+                  <svg viewBox="0 0 88 76" width="70" height="60">
+                    <path d="M44 40 C36 22, 16 18, 12 10 C24 6, 40 16, 44 36 Z" fill="#3b784e"/>
+                    <path d="M44 40 C52 20, 72 16, 76 8 C64 6, 48 16, 44 36 Z" fill="#4a915d"/>
+                    <path d="M44 38 C38 14, 42 4, 45 2 C48 6, 50 18, 44 38 Z" fill="#58a66b"/>
+                    <path d="M44 42 C28 32, 14 34, 8 28 C18 22, 34 26, 44 38 Z" fill="#4e9762"/>
+                    <path d="M44 42 C60 32, 74 34, 80 28 C70 22, 54 26, 44 38 Z" fill="#346b45"/>
+                    <path d="M30 42 C32 30, 38 22, 44 18" fill="none" stroke="#295436" stroke-width="1.5" opacity="0.5"/>
+                    <path d="M58 42 C56 30, 50 22, 44 18" fill="none" stroke="#295436" stroke-width="1.5" opacity="0.5"/>
+                    <polygon points="28,42 60,42 55,68 33,68" fill="#8f5336"/>
+                    <rect x="25" y="38" width="38" height="6" rx="2" fill="#a86442"/>
+                    <rect x="29" y="44" width="30" height="2" fill="#683822" opacity="0.5"/>
+                  </svg>
+                </div>
+                <!-- Small decorative succulent beside it -->
+                <div class="furniture-plant plant-cabinet-mini" aria-hidden="true">
+                  <svg viewBox="0 0 46 44" width="36" height="34">
+                    <path d="M23 24 C17 16, 12 16, 10 10 C17 10, 22 16, 23 24 Z" fill="#4c8c62"/>
+                    <path d="M23 24 C29 16, 34 16, 36 10 C29 10, 24 16, 23 24 Z" fill="#3d7550"/>
+                    <path d="M23 23 C21 12, 23 6, 23 4 C25 6, 25 12, 23 23 Z" fill="#61a877"/>
+                    <polygon points="13,24 33,24 30,40 16,40" fill="#d4c6b2"/>
+                    <rect x="11" y="21" width="24" height="4" rx="1.5" fill="#e6dac8"/>
+                  </svg>
+                </div>
+                <!-- Clickable Brass Globe (right side, opens Google Maps) -->
+                <button type="button" class="furniture-globe" id="btnOpenMaps" title="Apri Google Maps" aria-label="Apri Google Maps">
+                  <svg viewBox="0 0 64 78" width="54" height="66">
+                    <!-- Pedestal Base -->
+                    <ellipse cx="32" cy="74" rx="16" ry="3.8" fill="#6e4d1e"/>
+                    <ellipse cx="32" cy="72" rx="14" ry="3" fill="#b88839"/>
+                    <path d="M26 72 C26 65, 29 63, 30 58 L34 58 C35 63, 38 65, 38 72 Z" fill="#9c702d"/>
+                    <rect x="29" y="55" width="6" height="4" rx="1" fill="#d6ad60"/>
+                    <!-- Brass Meridian Arc -->
+                    <path d="M32 6 A24 24 0 0 1 32 54" fill="none" stroke="#d4a459" stroke-width="3.2" stroke-linecap="round"/>
+                    <circle cx="32" cy="6" r="2.6" fill="#efd08d"/>
+                    <circle cx="32" cy="54" r="2.6" fill="#efd08d"/>
+                    <!-- Globe Sphere -->
+                    <circle cx="32" cy="30" r="20" fill="#2d648c"/>
+                    <circle cx="27" cy="24" r="14" fill="#3f82b0" opacity="0.55"/>
+                    <!-- Subtle Continents -->
+                    <path d="M18 24 C21 20, 26 19, 28 23 C26 26, 29 29, 25 32 C22 33, 19 30, 18 24 Z" fill="#5da16d" opacity="0.88"/>
+                    <path d="M32 16 C37 15, 42 18, 43 22 C40 24, 37 24, 35 27 C33 25, 31 20, 32 16 Z" fill="#549664" opacity="0.88"/>
+                    <path d="M34 30 C39 29, 44 33, 42 39 C39 42, 35 41, 34 37 C33 34, 32 32, 34 30 Z" fill="#4f8f5e" opacity="0.86"/>
+                    <path d="M23 36 C26 35, 29 38, 28 42 C25 44, 22 41, 23 36 Z" fill="#63ab74" opacity="0.8"/>
+                    <!-- Specular Highlight -->
+                    <circle cx="24" cy="21" r="4.5" fill="#d9f0ff" opacity="0.22"/>
+                    <circle cx="32" cy="30" r="20" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="cabinet-interior">
+                <div class="cabinet-shelf-inner" id="cabinetBindersRow"></div>
+                <div class="cabinet-shelf-divider"></div>
+                <div class="cabinet-drawer-hint">
+                  <button class="mini-ghost-btn" id="btnAddMobileBinder">+ Aggiungi faldone in evidenza</button>
+                </div>
+              </div>
+
+              <!-- 3D Hinged Wooden Doors -->
+              <div class="cabinet-door left" id="cabinetDoorLeft" role="button" tabindex="0" aria-label="Apri o chiudi ante" title="Apri / chiudi il mobile">
+                <div class="door-panel"></div>
+                <span class="brass-handle"></span>
+              </div>
+              <div class="cabinet-door right" id="cabinetDoorRight" role="button" tabindex="0" aria-label="Apri o chiudi ante" title="Apri / chiudi il mobile">
+                <div class="door-panel"></div>
+                <span class="brass-handle"></span>
+              </div>
+
+              <button class="cabinet-toggle-pill" id="btnToggleCabinet">Apri ante</button>
+              <div class="cabinet-legs">
+                <span></span><span></span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Subtle wood floor perspective -->
+        <div class="room-floor" aria-hidden="true"></div>
+
+
+      </div>
+    </div>
+
+    <!-- ===== FOREGROUND: LA SCRIVANIA (In corso) — Outside preserve-3d so floor NEVER clips it! ===== -->
+    <section class="furniture desk-surface" id="zoneScrivania" aria-label="Scrivania pratiche in corso">
+      <div class="desk-light-pool" aria-hidden="true"></div>
+      <div class="desk-top">
+        <div class="desk-blotter">
+          <div class="blotter-header">
+            <button class="zone-plaque desk-plaque" data-view-target="scrivania">
+              <span class="plaque-tag emerald">IN CORSO</span>
+              <strong>La tua Scrivania</strong>
+            </button>
+            <div class="desk-quick-actions">
+              <button class="desk-mini-btn primary" id="btnDeskAddFiles" title="Aggiungi file direttamente su una pratica della scrivania">
+                + Aggiungi file
+              </button>
+              <button class="desk-mini-btn" id="btnDeskNewNote" title="Crea un nuovo promemoria rapido">
+                + Promemoria
+              </button>
+              <button class="desk-mini-btn" id="btnDeskNewFolder" title="Crea una nuova pratica sulla scrivania">
+                + Pratica
+              </button>
+            </div>
+          </div>
+
+          <!-- Active desk folders / binders -->
+          <div class="desk-folders" id="deskBindersRow"></div>
+
+          <!-- Extended Workbench Dropzone (shown prominently when zoomed on Scrivania) -->
+          <div class="desk-workbench" id="deskWorkbench">
+            <div class="workbench-drop-head">
+              <strong>Aggiungi file o documenti direttamente sulla Scrivania</strong>
+              <div class="workbench-target">
+                <label for="deskUploadTarget">Salva nel faldone:</label>
+                <select id="deskUploadTarget"></select>
+              </div>
+            </div>
+            <label class="workbench-dropzone" id="deskDropzone">
+              <input type="file" id="deskFileInput" multiple hidden />
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+              <span>Trascina qui PDF, Word, immagini o qualsiasi file</span>
+              <small>Oppure clicca per selezionare dal computer — verrà archiviato nel faldone scelto e sarà subito consultabile</small>
+            </label>
+          </div>
+        </div>
+
+        <!-- Brass Desk Lamp (left corner, toggles light!) -->
+        <button class="desk-lamp" id="btnToggleLamp" title="Accendi / spegni la lampada da scrivania">
+          <div class="lamp-shade"></div>
+          <div class="lamp-neck"></div>
+          <div class="lamp-base"></div>
+          <div class="lamp-bulb-glow"></div>
+        </button>
+
+        <!-- Desk Functional Gadgets (right column) -->
+        <div class="desk-gadgets">
+          <div class="desk-gadgets-top">
+            <button class="desk-gadget ocr-pad" id="btnOpenOcr" title="Conversione PDF / OCR e archiviazione testo">
+              <span class="gadget-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2"/><path d="M7 12h10M7 8h6M7 16h8"/></svg>
+              </span>
+              <span class="gadget-meta">
+                <strong>OCR / PDF</strong>
+                <small id="ocrBadgeText">Estrai testo</small>
+              </span>
+            </button>
+
+            <button class="desk-gadget notes-pad" id="btnOpenReminders" title="Promemoria digitali e note SQLite">
+              <span class="gadget-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+              </span>
+              <span class="gadget-meta">
+                <strong>Promemoria</strong>
+                <small id="notesBadgeText">0 attivi</small>
+              </span>
+            </button>
+          </div>
+
+          <div class="desk-decor-row">
+            <a class="desk-notebooks" href="/taccuini/" title="Apri taccuini e agende">
+              <svg viewBox="0 0 40 40" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="7" y="4" width="27" height="32" rx="4"/><path d="M13 4v32M17 12h12M17 18h12M17 24h8M4 10h6M4 18h6M4 26h6"/></svg>
+              <span><strong>Taccuini</strong><small>Agende e pagine</small></span>
+            </a>
+
+
+            <!-- Small Windows Calculator Gadget -->
+            <button class="desk-calc" id="btnOpenCalc" title="Apri la Calcolatrice standard di Windows">
+              <span class="calc-screen" aria-hidden="true">0</span>
+              <span class="calc-keys" aria-hidden="true">
+                <i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i>
+              </span>
+              <span class="calc-label">Calc</span>
+            </button>
+          </div>
+
+          <div class="desk-utility-row">
+            <button type="button" class="desk-board-link" data-view-target="lavagna" title="Apri Lavagna">
+              <span aria-hidden="true">📌</span><strong>Lavagna</strong>
+            </button>
+            <a class="desk-board-link desk-finder-link" href="/static/finder.html" title="Cerca file e cartelle sul computer">
+              <span aria-hidden="true">🔎</span><strong>Ricerca</strong>
+            </a>
+            <button type="button" class="desk-startup-device" id="openWindowsStartup" title="Avvio automatico con Windows">
+            <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true" fill="currentColor">
+              <path d="M3 8l15-2v13H3zm17-2 17-3v16H20zM3 21h15v13L3 32zm17 0h17v16l-17-3z"/>
+            </svg>
+            <span><strong>Avvio Windows</strong><small id="startupBadge">Impostazioni</small></span>
+          </button>
+          </div>
+
+          <button type="button" class="desk-expand-hint" data-view-target="scrivania" title="Espandi la scrivania">
+            <span aria-hidden="true">⌄</span> Espandi scrivania
+          </button>
+          <!-- Live Brass Desk Clock (shown in expanded Scrivania view) -->
+          <div class="desk-clock" id="deskClock" aria-label="Orologio da scrivania">
+            <svg class="clock-face" viewBox="0 0 120 120" width="94" height="94" aria-hidden="true">
+              <circle cx="60" cy="60" r="56" fill="#231912" stroke="#c99a4a" stroke-width="5"/>
+              <circle cx="60" cy="60" r="49" fill="#f6efe0" stroke="#8a652c" stroke-width="1.5"/>
+              <!-- Hour ticks -->
+              <g stroke="#3d2c1e" stroke-linecap="round">
+                <line x1="60" y1="16" x2="60" y2="24" stroke-width="3"/>
+                <line x1="60" y1="96" x2="60" y2="104" stroke-width="3"/>
+                <line x1="16" y1="60" x2="24" y2="60" stroke-width="3"/>
+                <line x1="96" y1="60" x2="104" y2="60" stroke-width="3"/>
+                <line x1="82" y1="22" x2="79" y2="27" stroke-width="1.8"/>
+                <line x1="98" y1="38" x2="93" y2="41" stroke-width="1.8"/>
+                <line x1="98" y1="82" x2="93" y2="79" stroke-width="1.8"/>
+                <line x1="82" y1="98" x2="79" y2="93" stroke-width="1.8"/>
+                <line x1="38" y1="98" x2="41" y2="93" stroke-width="1.8"/>
+                <line x1="22" y1="82" x2="27" y2="79" stroke-width="1.8"/>
+                <line x1="22" y1="38" x2="27" y2="41" stroke-width="1.8"/>
+                <line x1="38" y1="22" x2="41" y2="27" stroke-width="1.8"/>
+              </g>
+              <!-- Hands -->
+              <line id="clockHourHand" x1="60" y1="60" x2="60" y2="34" stroke="#261b12" stroke-width="4.2" stroke-linecap="round"/>
+              <line id="clockMinHand" x1="60" y1="60" x2="60" y2="24" stroke="#261b12" stroke-width="3" stroke-linecap="round"/>
+              <line id="clockSecHand" x1="60" y1="66" x2="60" y2="21" stroke="#b33f32" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="60" cy="60" r="4" fill="#c99a4a" stroke="#261b12" stroke-width="1.2"/>
+            </svg>
+            <div class="clock-digital">
+              <strong id="clockDigitalTime">--:--:--</strong>
+              <small id="clockDigitalDate">--</small>
+            </div>
+          </div>
+
+
+
+          <button type="button" class="desk-backup-device" id="openBackupDevice" title="Backup e ripristino su unità esterna">
+            <svg viewBox="0 0 64 48" width="56" height="44" aria-hidden="true">
+              <rect x="4" y="10" width="37" height="28" rx="6" fill="#b68a40" stroke="#e9c579" stroke-width="2"/>
+              <rect x="39" y="15" width="20" height="18" rx="2" fill="#b6b8af" stroke="#e2ded1" stroke-width="2"/>
+              <path d="M47 19v4m0 4v3" stroke="#54564d" stroke-width="3"/>
+              <circle cx="13" cy="24" r="3" fill="#81d3a0"/>
+            </svg>
+            <span><strong>Backup USB / HDD</strong><small>Spazio e ripristino</small></span>
+          </button>
+
+          <section class="desk-favorite-notebooks" aria-label="Taccuini preferiti">
+            <h3>★ Taccuini preferiti</h3>
+            <div id="deskFavoriteList" aria-live="polite"></div>
+            <a href="/taccuini/">Gestisci taccuini →</a>
+          </section>
+
+          <!-- Decorative Stationery (visible when desk is expanded) -->
+          <div class="desk-stationery" aria-hidden="true">
+            <svg viewBox="0 0 260 120" width="100%" height="120">
+              <!-- Sticky Notes pad -->
+              <g transform="translate(8, 52)">
+                <rect x="4" y="6" width="56" height="50" rx="3" fill="#c9a84c" opacity="0.55"/>
+                <rect x="2" y="3" width="56" height="50" rx="3" fill="#f0d473"/>
+                <rect x="0" y="0" width="56" height="50" rx="3" fill="#fae289"/>
+                <rect x="0" y="0" width="56" height="9" rx="2" fill="#e6c453"/>
+                <line x1="8" y1="20" x2="46" y2="20" stroke="#b59535" stroke-width="1.6" stroke-linecap="round"/>
+                <line x1="8" y1="29" x2="38" y2="29" stroke="#b59535" stroke-width="1.6" stroke-linecap="round"/>
+                <line x1="8" y1="38" x2="42" y2="38" stroke="#b59535" stroke-width="1.6" stroke-linecap="round"/>
+              </g>
+              <!-- Wooden Ruler angled -->
+              <g transform="translate(18, 96) rotate(-7)">
+                <rect x="0" y="0" width="128" height="16" rx="2.5" fill="#c99a5b" stroke="#8a6232" stroke-width="1"/>
+                <path d="M10 0v5M20 0v3M30 0v5M40 0v3M50 0v5M60 0v3M70 0v5M80 0v3M90 0v5M100 0v3M110 0v5M120 0v3" stroke="#61421d" stroke-width="1.2"/>
+              </g>
+              <!-- Pen Holder Cup with Pens, Pencil & Highlighter -->
+              <g transform="translate(160, 10)">
+                <!-- Blue pen -->
+                <g transform="rotate(-14 18 44)">
+                  <rect x="14" y="8" width="8" height="52" rx="3" fill="#355e8c"/>
+                  <rect x="16" y="4" width="4" height="6" rx="1" fill="#c9d6e6"/>
+                  <rect x="21" y="14" width="2" height="18" rx="1" fill="#cbd6e2"/>
+                </g>
+                <!-- Yellow pencil -->
+                <g transform="rotate(-2 34 44)">
+                  <polygon points="30,10 38,10 34,1" fill="#e6c496"/>
+                  <polygon points="32.6,4 35.4,4 34,1" fill="#2b2724"/>
+                  <rect x="30" y="10" width="8" height="48" fill="#d99a2b"/>
+                  <rect x="30" y="10" width="2.5" height="48" fill="#f0b64a"/>
+                </g>
+                <!-- Green highlighter -->
+                <g transform="rotate(11 52 46)">
+                  <rect x="46" y="12" width="12" height="46" rx="3" fill="#489e6c"/>
+                  <rect x="47" y="10" width="10" height="8" rx="2" fill="#2f6e49"/>
+                </g>
+                <!-- Red fountain pen -->
+                <g transform="rotate(20 66 48)">
+                  <rect x="61" y="16" width="7" height="46" rx="3" fill="#8f362c"/>
+                  <rect x="61" y="28" width="7" height="3" fill="#d4a459"/>
+                </g>
+                <!-- Brass/Leather Cup -->
+                <path d="M12 46 L76 46 L71 96 C70.5 100 66 102 62 102 L26 102 C22 102 17.5 100 17 96 Z" fill="#4a3020" stroke="#2e1c11" stroke-width="1.5"/>
+                <rect x="10" y="42" width="68" height="8" rx="3" fill="#b88839"/>
+                <rect x="14" y="88" width="60" height="5" rx="2" fill="#8f6726" opacity="0.65"/>
+              </g>
+              <!-- Eraser & Paperclip -->
+              <g transform="translate(88, 66)">
+                <rect x="0" y="4" width="32" height="16" rx="3" fill="#e8ddd0" stroke="#b8ab9a" stroke-width="1"/>
+                <rect x="0" y="4" width="12" height="16" rx="2.5" fill="#d96b62"/>
+              </g>
+              <g transform="translate(116, 46) rotate(22)">
+                <path d="M6 2 v18 a4 4 0 0 0 8 0 v-16 a2.5 2.5 0 0 0 -5 0 v13" fill="none" stroke="#c7ccd4" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g transform="translate(134, 58) rotate(-35)">
+                <path d="M6 2 v18 a4 4 0 0 0 8 0 v-16 a2.5 2.5 0 0 0 -5 0 v13" fill="none" stroke="#d4a459" stroke-width="2" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Linked External Programs Dock on the front edge of the desk -->
+        <div class="desk-tools-dock" id="deskToolsDock">
+          <div class="dock-label">
+            <span>PROGRAMMI COLLEGATI</span>
+            <button class="dock-add-btn" id="btnOpenTools" title="Gestisci o aggiungi programmi esterni">+ Gestisci</button>
+          </div>
+          <div class="dock-items" id="dockToolsRow"></div>
+        </div>
+      </div>
+      <div class="desk-front-edge"></div>
+    </section>
+
+    <!-- ==================== LEFT WING: CALENDARIO, TO-DO, TIMER & APPUNTI ==================== -->
+    <aside class="room-wing wing-left" id="wingLeft" aria-label="Angolo Agenda: Calendario e To-Do">
+      <div class="wing-inner">
+        <div class="wing-header">
+          <div>
+            <span class="plaque-tag emerald">LATO SINISTRO</span>
+            <h2>Agenda, To-Do & Focus</h2>
+          </div>
+          <button class="btn small" data-action="view-room">← Torna alla stanza</button>
+        </div>
+
+        <div class="left-wing-grid">
+          <!-- Monthly Calendar -->
+          <div class="wing-card calendar-card">
+            <div class="cal-head">
+              <button class="icon-btn-dark" id="btnCalPrev" title="Mese precedente">‹</button>
+              <strong id="calMonthTitle">Mese Anno</strong>
+              <button class="icon-btn-dark" id="btnCalNext" title="Mese successivo">›</button>
+            </div>
+            <div class="cal-weekdays">
+              <span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="cal-day-detail" id="calDayDetail">
+              <small>Clicca un giorno per vedere scadenze e attività.</small>
+            </div>
+            <button type="button" class="paper-agenda-link" id="openPaperAgenda">
+              <svg viewBox="0 0 84 54" aria-hidden="true"><path d="M3 9Q20 3 41 13Q62 3 81 9V46Q60 40 41 50Q20 40 3 46Z" fill="#79502f" stroke="#b88a4d" stroke-width="2"/><path d="M7 6Q24 1 41 12V45Q23 36 7 41ZM41 12Q61 1 77 6V41Q59 36 41 45Z" fill="#eddbb6" stroke="#bd9b66"/><path d="M12 15Q24 12 35 19M12 21Q24 18 35 25M12 27Q24 24 35 31M47 19Q60 12 72 15M47 25Q60 18 72 21M47 31Q60 24 72 27" fill="none" stroke="#aa8c61" stroke-width="1.5"/><path d="M40 11L43 12V47L40 50Z" fill="#9d4030"/></svg>
+              <span><strong>Agenda cartacea</strong><small>Apri la pagina del giorno →</small></span>
+            </button>
+          </div>
+
+          <!-- To-Do List (SQLite) -->
+          <div class="wing-card todo-card">
+            <div class="wing-card-title">
+              <h3>Lista To-Do</h3>
+              <span class="pill emerald" id="todoCountBadge">0 da fare</span>
+            </div>
+            <form class="todo-add-form" id="todoAddForm">
+              <input type="text" id="todoTextInput" placeholder="Nuova attività..." required />
+              <input type="date" id="todoDateInput" title="Scadenza (opzionale)" />
+              <select id="todoPrioritySelect" title="Priorità">
+                <option value="bassa">Bassa</option>
+                <option value="media" selected>Media</option>
+                <option value="alta">Alta</option>
+              </select>
+              <button type="submit" class="btn small primary">+</button>
+            </form>
+            <div class="todo-filters" role="group" aria-label="Filtra attività">
+              <button type="button" class="todo-filter-btn active" data-todo-filter="all">Tutte</button>
+              <button type="button" class="todo-filter-btn" data-todo-filter="open">Da fare</button>
+              <button type="button" class="todo-filter-btn" data-todo-filter="done">Completate</button>
+            </div>
+            <div class="todo-list" id="todoList"></div>
+          </div>
+
+          <!-- Extra Utilities: Pomodoro Focus Timer & Quick Scratchpad -->
+          <div class="wing-card wing-extras-col">
+            <div class="focus-timer-box">
+              <div class="wing-card-title">
+                <h3>Timer Focus</h3>
+                <span class="pill amber" id="timerModeBadge">Studio</span>
+              </div>
+              <div class="timer-display" id="timerDisplay">25:00</div>
+              <div class="timer-presets">
+                <button type="button" class="btn small" data-timer-min="25" data-timer-mode="Studio">25m</button>
+                <button type="button" class="btn small" data-timer-min="45" data-timer-mode="Deep Work">45m</button>
+                <button type="button" class="btn small" data-timer-min="5" data-timer-mode="Pausa">5m</button>
+              </div>
+              <div class="timer-actions">
+                <button type="button" class="btn small primary" id="btnTimerToggle">Avvia</button>
+                <button type="button" class="btn small" id="btnTimerReset">Reset</button>
+              </div>
+            </div>
+
+            <div class="scratchpad-box">
+              <div class="wing-card-title">
+                <h3>Appunti volanti</h3>
+                <small id="scratchSavedHint">Auto-salvato</small>
+              </div>
+              <textarea id="wingScratchpad" placeholder="Numeri, idee veloci, bozze…"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== RIGHT WING: DIVANO, QUADRO & FOTO APPESE ==================== -->
+    <aside class="room-wing wing-right" id="wingRight" aria-label="Area Relax: Divano e Galleria Foto">
+      <div class="wing-inner right-inner">
+        <section class="relax-studio" id="relaxStudio" aria-label="Salotto immersivo" data-atmosphere="pomeriggio">
+          <div class="relax-controls">
+            <div><small>SALOTTO IMMERSIVO</small><h3>Un momento di quiete</h3></div>
+            <label>Atmosfera
+              <select id="relaxAtmosphere">
+                <option value="pomeriggio">Pomeriggio dorato</option>
+                <option value="pioggia">Pioggia</option>
+                <option value="notte">Notte stellata</option>
+              </select>
+            </label>
+            <button id="relaxSound" class="btn" aria-pressed="false">♧ Suoni ambiente</button>
+<button id="relaxSlideshow" class="btn" aria-pressed="false" title="Proietta le immagini salvate nella raccolta Foto, una ogni 10 secondi">▣ Foto in sequenza</button>
+            <button type="button" class="btn" id="relaxAddSlides">＋ Aggiungi foto alla sequenza</button>
+            <input id="relaxSlideFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/tiff" multiple hidden>
+            <button id="relaxImmerse" class="btn" aria-pressed="false">⛶ Accomodati</button>
+            <label>Vista
+              <select id="relaxViewMode"><option value="classic">Classica</option><option value="perspective">Prospettica</option></select>
+            </label>
+            <label id="relaxAngleWrap" hidden>Angolo <input id="relaxAngle" type="range" min="-12" max="12" value="0"></label>
+          </div>
+          <div class="relax-room-view">
+          <div class="relax-scene">
+            <div class="relax-window-column">
+          <div class="gallery-frame main-frame" data-photo-slot="right_main" role="button" tabindex="0" title="Clicca per inserire o cambiare il quadro centrale">
+            <div class="frame-wire"></div>
+            <div class="frame-mat">
+              <img class="slot-img hidden" alt="Quadro principale" />
+              <div class="slot-placeholder main-art-default">
+                <div class="default-art-painting" aria-hidden="true">
+                  <svg viewBox="0 0 240 150" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                      <linearGradient id="artSky" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#e8b878"/>
+                        <stop offset="55%" stop-color="#c97b54"/>
+                        <stop offset="100%" stop-color="#4e465c"/>
+                      </linearGradient>
+                    </defs>
+                    <rect width="240" height="150" fill="url(#artSky)"/>
+                    <circle cx="156" cy="52" r="22" fill="#ffe4ad" opacity="0.9"/>
+                    <path d="M0 106 Q60 72 124 98 T240 88 L240 150 L0 150 Z" fill="#3a3345"/>
+                    <path d="M0 124 Q82 96 158 118 T240 108 L240 150 L0 150 Z" fill="#23202d"/>
+                  </svg>
+                </div>
+                <span class="art-hover-hint">Clicca per cambiare quadro</span>
+              </div>
+            </div>
+            <button type="button" class="frame-remove-btn hidden" data-remove-slot="right_main" title="Ripristina quadro predefinito">✕</button>
+          </div>
+
+              <button type="button" class="relax-mini" id="relaxChangePhoto">▣ Cambia foto del quadro</button>
+            </div>
+            <div class="relax-hearth-column">
+            <div class="relax-fireplace">
+              <div class="mantel"><span>✦</span></div>
+              <div class="firebox">
+                <div class="fire-glow"></div>
+                <div class="flames" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="fire-logs" aria-hidden="true"></div>
+              </div>
+              <button id="toggleFire" class="relax-mini" aria-pressed="true">🔥 Camino acceso</button>
+            </div>
+            <a class="relax-youtube" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="Apri YouTube in una nuova scheda">
+              <span class="youtube-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M8 5v14l12-7z"/></svg></span>
+              <span><strong>YouTube</strong><small>Apri il sito ↗</small></span>
+            </a>
+              <nav class="relax-shortcuts" aria-label="Collegamenti Relax">
+                <button type="button" data-view-target="foto">🖼 Foto</button>
+                <button type="button" data-view-target="lettura">📚 Lettura</button>
+              </nav>
+              <button type="button" class="relax-return" data-action="view-room">← Torna alla stanza</button>
+            </div>
+            <div class="relax-turntable">
+              <div class="turntable-art" id="turntableArt" aria-hidden="true">
+                <div class="vinyl"><div class="vinyl-label"></div></div><div class="tonearm"></div>
+              </div>
+              <strong>Giradischi</strong>
+              <div class="player-controls">
+                <button id="trackPrev" aria-label="Brano precedente">⏮</button>
+                <button id="trackPlay" aria-label="Riproduci o metti in pausa">▶</button>
+                <button id="trackNext" aria-label="Brano successivo">⏭</button>
+              </div>
+              <label class="volume-label track-position">Posizione <input id="trackPosition" type="range" min="0" max="100" step="1" value="0" disabled></label>
+              <label class="volume-label">Volume <input type="range" id="musicVolume" min="0" max="1" step=".01" value=".6"></label>
+              <label class="music-add">+ Aggiungi audio<input id="musicFiles" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac" multiple hidden></label>
+              <select id="musicPlaylist" aria-label="Playlist audio"><option value="">Nessun brano</option></select>
+              <button id="removeTrack" class="relax-mini">Rimuovi brano</button>
+              <audio id="relaxAudio" preload="metadata"></audio>
+            </div>
+          </div>
+        <!-- Cozy Sofa Scene -->
+        <div class="sofa-scene" aria-hidden="true">
+          <div class="floor-lamp-deco">
+            <div class="fl-shade"></div>
+            <div class="fl-glow"></div>
+            <div class="fl-pole"></div>
+            <div class="fl-base"></div>
+          </div>
+
+          <div class="cozy-sofa">
+            <div class="sofa-back"></div>
+            <div class="sofa-arm left"></div>
+            <div class="sofa-arm right"></div>
+            <div class="sofa-cushion c1"></div>
+            <div class="sofa-cushion c2"></div>
+            <div class="sofa-cushion c3"></div>
+            <div class="throw-pillow p1"></div>
+            <div class="throw-pillow p2"></div>
+            <div class="sofa-blanket"></div>
+            <div class="sofa-base"></div>
+            <div class="sofa-legs">
+              <span></span><span></span>
+            </div>
+          </div>
+
+          <div class="side-table-deco">
+            <div class="st-mug"></div>
+            <div class="st-top"></div>
+            <div class="st-legs"><span></span><span></span></div>
+          </div>
+        </div>
+          </div>
+          <p id="relaxStatus" class="relax-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <input type="file" id="wallPhotoInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden />
+        <div class="wing-floor-strip" aria-hidden="true"></div>
+      </div>
+    </aside>
+  </main>
+                <button type="button" class="room-shredder" id="roomOpenRecycle" title="Apri il Cestino di Windows" aria-label="Apri il Cestino di Windows">
+          <svg viewBox="0 0 110 130" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="shredderBody" x2="1" y2="1"><stop stop-color="#66717a"/><stop offset=".45" stop-color="#343c43"/><stop offset="1" stop-color="#1b2228"/></linearGradient>
+              <linearGradient id="shredderTop" x2="0" y2="1"><stop stop-color="#939b9e"/><stop offset="1" stop-color="#454d54"/></linearGradient>
+            </defs>
+            <ellipse cx="55" cy="122" rx="43" ry="5" fill="#180f0a" opacity=".45"/>
+            <path d="M20 42h70l-7 70q-1 6-7 7H34q-6-1-7-7z" fill="url(#shredderBody)" stroke="#20252a" stroke-width="2"/>
+            <rect x="34" y="58" width="43" height="43" rx="6" fill="#20282e" stroke="#69747a"/>
+            <path d="M39 70l3 15 4-10 4 17 4-22 4 17 5-12 5 14 4-20" fill="none" stroke="#b0a28b" stroke-width="2" opacity=".7"/>
+            <path d="M14 32l11-8h66l7 8v15H14z" fill="url(#shredderTop)" stroke="#30373c" stroke-width="2"/>
+            <rect x="27" y="29" width="54" height="4" rx="2" fill="#1e2529"/>
+            <circle cx="87" cy="38" r="3" fill="#84d99b"/>
+            <path d="M42 25l-4-20 27-3 5 23z" fill="#f3e7d2" stroke="#b7a690"/>
+            <path d="M44 10l17-2m-16 7l17-2m-16 7l17-2" stroke="#ad9d85" stroke-width="1.5"/>
+          </svg>
+          <span>Cestino</span>
+        </button>
+<div class="room-chair" aria-hidden="true">
+          <svg viewBox="0 0 180 260" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="chairLeather" x2="1" y2="1"><stop stop-color="#98684c"/><stop offset=".45" stop-color="#64432f"/><stop offset="1" stop-color="#33251e"/></linearGradient>
+              <linearGradient id="chairMetal" x2="1" y2="1"><stop stop-color="#b39a75"/><stop offset=".5" stop-color="#594332"/><stop offset="1" stop-color="#261d18"/></linearGradient>
+            </defs>
+            <ellipse cx="90" cy="250" rx="79" ry="9" fill="#160e09" opacity=".45"/>
+            <g stroke="#34261e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+              <path d="M91 225L24 232 M91 225L48 244 M91 225L94 249 M91 225L132 243 M91 225L157 231"/>
+            </g>
+            <g stroke="url(#chairMetal)" stroke-width="5" stroke-linecap="round" fill="none">
+              <path d="M91 223L24 230 M91 223L48 242 M91 223L94 247 M91 223L132 241 M91 223L157 229"/>
+            </g>
+            <path d="M85 163h13l-2 58q-5 8-12 0z" fill="url(#chairMetal)" stroke="#4b3527" stroke-width="2"/>
+            <path d="M89 171v38" stroke="#d3b38b" stroke-width="2" opacity=".65"/>
+            <g fill="#261d18" stroke="#5b4435" stroke-width="1.5">
+              <g transform="translate(24 234)"><ellipse rx="7" ry="5"/><ellipse cx="5" rx="5" ry="5"/></g>
+              <g transform="translate(48 247)"><ellipse rx="8" ry="5"/><ellipse cx="5" rx="5" ry="5"/></g>
+              <g transform="translate(94 252)"><ellipse rx="8" ry="5"/><ellipse cx="5" rx="5" ry="5"/></g>
+              <g transform="translate(132 246)"><ellipse rx="8" ry="5"/><ellipse cx="5" rx="5" ry="5"/></g>
+              <g transform="translate(157 233)"><ellipse rx="7" ry="5"/><ellipse cx="5" rx="5" ry="5"/></g>
+            </g>
+            <path d="M43 32 Q45 14 64 12 L123 13 Q142 16 145 35 L137 113 Q134 133 117 139 L62 137 Q43 131 40 112Z" fill="#38271d" stroke="#483024" stroke-width="4"/>
+            <path d="M49 32 Q51 19 67 19 L120 20 Q136 21 137 37 L130 108 Q129 121 116 127 L64 126 Q50 121 48 109Z" fill="url(#chairLeather)" stroke="#b28562" stroke-width="2"/>
+            <path d="M56 50 Q92 42 131 51 M53 85 Q90 78 132 86" fill="none" stroke="#b78a68" opacity=".55" stroke-width="2"/>
+            <path d="M37 134 Q91 119 141 136 L150 153 Q99 174 31 155Z" fill="url(#chairLeather)" stroke="#513727" stroke-width="3"/>
+            <path d="M32 153 Q89 167 148 153 L146 161 Q91 179 34 162Z" fill="#402b20"/>
+            <path d="M34 128v22 M145 126v23" stroke="url(#chairMetal)" stroke-width="7" stroke-linecap="round"/>
+            <path d="M23 126 Q35 119 52 126 M131 124 Q147 118 160 126" fill="none" stroke="#543829" stroke-width="9" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+          <button type="button" class="wall-deadline-calendar" id="wallDeadlineCalendar" data-view-target="sinistra" title="Apri Agenda e To-Do">
+            <span class="deadline-binding" aria-hidden="true"></span>
+            <span class="deadline-month" id="deadlineMonth"></span>
+            <strong class="deadline-day" id="deadlineDay"></strong>
+            <span class="deadline-indicator"><i id="deadlineLed"></i><span id="deadlineLabel"></span></span>
+          </button>
+
+
+
+
+
+
+  <dialog id="renamePlaqueDialog">
+    <form id="renamePlaqueForm">
+      <h2>Rinomina targa</h2>
+      <label for="plaqueNameInput">Nome dello scaffale o mobile</label>
+      <input id="plaqueNameInput" required maxlength="60" autocomplete="off">
+      <div><button type="button" id="cancelPlaqueRename" class="btn">Annulla</button>
+      <button type="submit" class="btn primary">Salva nome</button></div>
+    </form>
+  </dialog>
+  <section class="extra-room md-room" id="mdEditorRoom" hidden aria-label="Editor Markdown">
+    <header class="extra-header md-header">
+      <button type="button" class="btn" data-action="view-room">← Stanza</button>
+      <div><small>SCRITTURA E DOCUMENTAZIONE</small><h1>MD Editor</h1></div>
+      <button type="button" class="btn primary" id="mdNew">+ Nuovo</button>
+      <button type="button" class="btn" id="mdOpen">Apri file…</button>
+      <button type="button" class="btn primary" id="mdSave">Salva</button>
+      <button type="button" class="btn" id="mdSaveAs">Salva con nome</button>
+      <input id="mdFileInput" type="file" accept=".md,.markdown,text/markdown,text/plain" hidden>
+    </header>
+    <div class="md-workspace">
+      <aside class="md-library">
+        <h2>File Markdown</h2>
+        <small id="mdFolder"></small>
+        <input id="mdSearch" type="search" placeholder="Cerca file…" aria-label="Cerca file Markdown">
+        <div id="mdFileList"></div>
+      </aside>
+      <main class="md-main">
+        <div class="md-document-bar">
+          <strong id="mdTitle">Documento senza titolo</strong>
+          <select id="mdTemplate" aria-label="Modello Markdown">
+            <option value="">Inserisci modello…</option><option value="notes">Appunti</option>
+            <option value="project">Progetto</option><option value="meeting">Verbale</option><option value="readme">README</option>
+          </select>
+          <select id="mdMode" aria-label="Vista editor">
+            <option value="split">Editor e anteprima</option><option value="edit">Solo editor</option><option value="preview">Solo anteprima</option>
+          </select>
+        </div>
+        <div class="md-toolbar" id="mdToolbar" role="toolbar" aria-label="Formattazione Markdown">
+          <button type="button" data-md-format="h1" title="Titolo">H1</button>
+          <button type="button" data-md-format="h2" title="Sottotitolo">H2</button>
+          <button type="button" data-md-format="bold" title="Grassetto"><b>B</b></button>
+          <button type="button" data-md-format="italic" title="Corsivo"><i>I</i></button>
+          <button type="button" data-md-format="strike" title="Barrato">S̶</button>
+          <button type="button" data-md-format="list">Elenco</button>
+          <button type="button" data-md-format="numbered">1. Elenco</button>
+          <button type="button" data-md-format="task">☑ Attività</button>
+          <button type="button" data-md-format="quote">Citazione</button>
+          <button type="button" data-md-format="code">Codice</button>
+          <button type="button" data-md-format="link">Link</button>
+          <button type="button" data-md-format="image">Immagine</button>
+          <button type="button" data-md-format="table">Tabella</button>
+          <button type="button" data-md-format="rule">Linea</button>
+        </div>
+        <div class="md-panes" id="mdPanes" data-mode="split">
+          <textarea id="mdSource" spellcheck="true" aria-label="Sorgente Markdown" placeholder="Scrivi qui in Markdown…"></textarea>
+          <iframe id="mdPreview" title="Anteprima Markdown" sandbox=""></iframe>
+        </div>
+        <footer class="md-status"><span id="mdStats"></span><span id="mdStatus" role="status" aria-live="polite"></span>
+          <button type="button" class="btn small" id="mdDownload">Scarica .md</button>
+        </footer>
+        <div id="mdOutline" class="md-outline" aria-label="Indice dei titoli"></div>
+      </main>
+    </div>
+  </section>
+  <dialog id="mdDialog" class="md-dialog">
+    <form id="mdDialogForm">
+      <h2 id="mdDialogTitle"></h2><p id="mdDialogText"></p>
+      <label id="mdDialogNameLabel">Nome file <input id="mdDialogName" maxlength="180"></label>
+      <div class="md-dialog-actions">
+        <button type="button" class="btn" id="mdDialogCancel">Annulla</button>
+        <button type="button" class="btn" id="mdOpenOnly" hidden>Apri senza importare</button>
+        <button type="submit" class="btn primary" id="mdDialogConfirm">Conferma</button>
+      </div>
+    </form>
+  </dialog>
+  <section class="extra-room archive-room" id="archiveRoom" hidden aria-label="Archivio dei faldoni">
+    <header class="extra-header">
+      <button type="button" class="btn" data-action="view-room">← Stanza</button>
+      <div><small>STANZA ARCHIVIO</small><h1>Archivio faldoni</h1></div>
+      <button type="button" class="btn primary" id="archiveNew">+ Nuovo faldone</button>
+    </header>
+    <p>Vista globale dei faldoni della stanza e di quelli presenti solo nell’Archivio.</p>
+    <div class="archive-tools">
+      <label>Cerca <input type="search" id="archiveSearch" placeholder="Nome, etichetta, descrizione…"></label>
+      <label>Tipo <select id="archiveType"><option value="">Tutti</option><option value="local">Locale</option><option value="network">Rete</option><option value="cloud">Cloud</option></select></label>
+      <label>Posizione <select id="archiveZone"><option value="">Tutte</option><option value="scrivania">Scrivania</option><option value="mobile">Mobile</option><option value="scaffale">Scaffale</option><option value="archivio">Solo Archivio globale</option></select></label>
+      <label>Ordina <select id="archiveSort"><option value="name">Nome A–Z</option><option value="name-desc">Nome Z–A</option><option value="updated-desc">Ultima modifica · recenti</option><option value="updated-asc">Ultima modifica · meno recenti</option></select></label>
+    </div>
+    <div class="archive-layout">
+      <div><h2>Tutti i faldoni</h2><p id="archiveCount" role="status"></p><div id="archiveCabinet" class="archive-cabinet"></div></div>
+    </div>
+  </section>
+  <dialog id="deleteBinderDialog" class="archive-delete-dialog">
+    <form id="deleteBinderForm">
+      <h2>Elimina faldone</h2>
+      <p id="deleteBinderName"></p>
+      <p>Il collegamento del faldone verrà rimosso dal database.</p>
+      <label><input type="checkbox" id="deleteRelated"> Elimina anche promemoria e testi OCR associati</label>
+      <small id="deleteRelatedCount"></small>
+      <label><input type="checkbox" id="deleteFiles"> Elimina anche la cartella fisica e tutto il suo contenuto</label>
+      <small id="deleteFolderInfo"></small>
+      <div id="deleteNameWrap" hidden>
+        <label for="deleteConfirmName">Per eliminare i file, riscrivi il nome del faldone</label>
+        <input id="deleteConfirmName" autocomplete="off">
+      </div>
+      <p id="deleteBinderError" role="alert"></p>
+      <footer><button type="button" class="btn" id="cancelDeleteBinder">Annulla</button>
+        <button type="submit" class="btn danger" id="confirmDeleteBinder">Conferma eliminazione</button></footer>
+    </form>
+  </dialog>
+  <section class="extra-room connections-room" id="connectionsRoom" hidden aria-label="Collegamenti">
+    <div class="connections-shell">
+      <header class="connections-hero">
+        <button type="button" class="btn" data-action="view-room">← Stanza</button>
+        <div class="connections-heading"><small>STAZIONE DI LAVORO</small><h1>Collegamenti</h1>
+          <p>Un punto di partenza per siti, applicazioni e cartelle del tuo PC.</p></div>
+        <button type="button" class="cx-primary" id="cxAdd">＋ Nuovo collegamento</button>
+      </header>
+      <section class="cx-quick" aria-labelledby="cxQuickTitle">
+        <div class="cx-section-title"><div><small>WINDOWS</small><h2 id="cxQuickTitle">Accesso rapido</h2></div></div>
+        <div id="cxQuickGrid" class="cx-quick-grid"></div>
+      </section>
+      <section class="cx-library" aria-labelledby="cxLibraryTitle">
+        <div class="cx-section-title"><div><small>LA TUA RACCOLTA</small><h2 id="cxLibraryTitle">Collegamenti salvati</h2></div>
+          <span id="cxCount" role="status"></span></div>
+        <div class="cx-filters">
+          <input type="search" id="cxSearch" placeholder="Cerca per nome o destinazione…" aria-label="Cerca collegamenti">
+          <select id="cxKindFilter" aria-label="Filtra per tipo"><option value="">Tutti i tipi</option>
+            <option value="site">Siti web</option><option value="app">Applicazioni</option><option value="folder">Cartelle</option></select>
+        </div>
+        <p class="cx-order-hint">Trascina le schede per disporle come preferisci, oppure usa le frecce.</p>
+        <div id="cxCards" class="cx-cards"></div>
+      </section>
+      <p class="cx-footnote">◈ I dati riservati sono protetti da Windows per il tuo account.</p>
+      <p id="cxStatus" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+  <dialog id="cxDialog" class="cx-dialog">
+    <form id="cxForm">
+      <header><h2 id="cxDialogTitle">Nuovo collegamento</h2><button type="button" id="cxCancel" aria-label="Chiudi">✕</button></header>
+      <label>Nome <input id="cxTitle" required maxlength="100" placeholder="Es. Portale personale"></label>
+      <label>Tipo <select id="cxKind"><option value="site">Sito web</option><option value="app">Applicazione Windows</option><option value="folder">Cartella Explorer</option></select></label>
+      <label>Destinazione <span class="cx-target"><input id="cxTarget" required maxlength="2048" placeholder="https://"><button type="button" id="cxBrowse" hidden>Sfoglia…</button></span></label>
+      <fieldset><legend>Dati riservati</legend>
+        <label id="cxReplaceLabel" hidden><input type="checkbox" id="cxReplace"> Modifica i dati riservati salvati</label>
+        <div id="cxPrivateFields">
+          <label>Nome utente <input id="cxUser" autocomplete="off"></label>
+          <label>Password <input id="cxPassword" type="password" autocomplete="new-password"></label>
+          <label>Note di accesso <textarea id="cxNotes" rows="3"></textarea></label>
+        </div>
+        <small>Facoltativi. Cifrati con la protezione dell’account Windows.</small>
+      </fieldset>
+      <p id="cxFormError" role="alert"></p>
+      <footer><button type="submit" class="cx-primary">Salva</button></footer>
+    </form>
+  </dialog>
+  <dialog id="cxSecretDialog" class="cx-dialog">
+    <header><h2>Dati riservati</h2><button type="button" id="cxSecretClose" aria-label="Chiudi">✕</button></header>
+    <div id="cxSecretContent"></div>
+  </dialog>
+  <section class="extra-room" id="photoRoom" hidden>
+    <header class="extra-header"><button class="btn" data-extra-back>← Relax</button>
+      <div><small>ARCHIVIO FOTOGRAFICO</small><h1>Foto</h1></div>
+      <button class="btn primary" id="addPhotos">+ Aggiungi foto</button>
+      <input type="file" id="photoCollectionInput" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/tiff" multiple hidden>
+      <button class="btn" data-extra-target="lettura">Lettura</button>
+      <button class="btn" data-extra-target="lavagna">Lavagna</button>
+    </header>
+    <p class="reading-intro">La tua raccolta fotografica personale.</p>
+    <div class="library-tools">
+      <label>Cerca <input type="search" id="photoSearch" placeholder="Nome della foto…"></label>
+      <label>Ordina per <select id="photoSort">
+        <option value="recent">Ultime aggiunte</option><option value="oldest">Prime aggiunte</option>
+        <option value="name">Nome A–Z</option><option value="name-desc">Nome Z–A</option>
+      </select></label>
+      <span id="photoCount" role="status" aria-live="polite"></span>
+    </div>
+    <div id="photoCollectionGrid" class="photo-collection-grid"></div>
+    <p id="photoCollectionStatus" role="status" aria-live="polite"></p>
+  </section>
+  <dialog id="photoViewer">
+    <header><button class="btn" id="closePhotoViewer">← Raccolta</button>
+      <strong id="photoViewerName"></strong>
+      <button class="btn" id="renamePhoto">Rinomina</button>
+      <button class="btn" id="deletePhoto">Rimuovi</button>
+    </header>
+    <div class="photo-viewer-stage"><img id="photoViewerImage" alt=""></div>
+    <footer><button class="btn" id="prevPhoto">‹ Precedente</button>
+      <button class="btn" id="photoSlideshow">▶ Sequenza</button>
+      <span id="photoPosition"></span><button class="btn" id="nextPhoto">Successiva ›</button>
+    </footer>
+  </dialog>
+  <section class="extra-room" id="readingRoom" hidden>
+    <header class="extra-header"><button class="btn" data-extra-back>← Relax</button><div><small>BIBLIOTECA PERSONALE</small><h1>Lettura</h1></div>
+      <button class="btn primary" id="chooseBooks">+ Seleziona ebook</button>
+      <button class="btn" id="uploadBooks">Carica file</button><input id="bookInput" type="file" accept=".pdf,.epub" multiple hidden>
+      <button class="btn" data-extra-target="lavagna">Lavagna →</button>
+      <button class="btn" data-extra-target="foto">Foto</button>
+    </header>
+    <p class="reading-intro">La tua libreria, un volume alla volta.</p>
+    <div class="library-tools">
+      <label for="bookSearch">Cerca
+        <input id="bookSearch" type="search" placeholder="Titolo o nome del file…" autocomplete="off">
+      </label>
+      <label for="bookSort">Ordina per
+        <select id="bookSort">
+          <option value="title-asc">Titolo A–Z</option>
+          <option value="title-desc">Titolo Z–A</option>
+          <option value="filename">Nome file A–Z</option>
+          <option value="format">Formato</option>
+          <option value="recent">Ultimi aggiunti</option>
+          <option value="oldest">Primi aggiunti</option>
+        </select>
+      </label>
+      <span id="bookResultCount" role="status" aria-live="polite"></span>
+    </div>
+    <div id="bookShelf" class="book-shelf"></div>
+  </section>
+  <section class="extra-room board-room" id="boardRoom" hidden>
+    <iframe id="boardFrame" title="Lavagna interattiva" allowfullscreen></iframe>
+  </section>
+  <dialog id="bookReader"><header><button id="closeReader" class="btn">← Libreria</button><strong id="readerName"></strong>
+    <button id="prevChapter" class="btn">‹</button><span id="chapterLabel"></span><button id="nextChapter" class="btn">›</button></header>
+    <iframe id="readerFrame" title="Lettore ebook" sandbox="allow-same-origin"></iframe>
+  </dialog>
+
+  <!-- ==================== MODAL: OPEN RING-BINDER VIEWER ==================== -->
+  <div class="modal-backdrop hidden" id="binderModal">
+    <div class="binder-book" role="dialog" aria-modal="true" aria-labelledby="binderModalTitle">
+      <button class="modal-close" data-close="binderModal" aria-label="Chiudi faldone">✕</button>
+
+      <!-- Full-width Breadcrumb Bar -->
+      <nav class="binder-breadcrumb-bar" aria-label="Percorso fascicolo">
+        <div class="breadcrumbs" id="binderBreadcrumbs"></div>
+      </nav>
+
+      <!-- Left Binder Page: Info & File List -->
+      <div class="binder-page left-page">
+        <div class="binder-header">
+          <div class="binder-color-swatch" id="binderModalSwatch"></div>
+          <div class="binder-title-wrap">
+            <div class="binder-badges">
+              <span class="pill" id="binderModalZone">Scaffale</span>
+              <span class="pill subtle" id="binderModalLocType">Locale</span>
+            </div>
+            <h2 id="binderModalTitle">Faldone</h2>
+            <p class="binder-desc" id="binderModalDesc"></p>
+          </div>
+          <div class="binder-header-actions">
+            <button class="icon-btn" id="protectBinder" title="Proteggi la cartella con FolderEncrypt">🔐</button>
+            <button type="button" class="btn small" id="btnArchiveCurrentBinder">Sposta in Archivio</button>
+            <button class="icon-btn" id="btnEditCurrentBinder" title="Modifica faldone">✎</button>
+            <button class="icon-btn danger" id="btnDeleteCurrentBinder" title="Elimina faldone">🗑</button>
+          </div>
+        </div>
+
+        <div class="binder-toolbar">
+          <div class="toolbar-right">
+            <input type="search" id="binderFilterInput" placeholder="Filtra file..." />
+            <select id="binderSortSelect" title="Ordina">
+              <option value="name">Nome</option>
+              <option value="date">Data</option>
+              <option value="size">Dimensione</option>
+            </select>
+            <button class="btn small primary" id="btnUploadBinderFile" title="Aggiungi uno o più file in questo faldone">+ File</button>
+            <input type="file" id="binderFileUploadInput" multiple hidden />
+            <button class="btn small" id="btnUploadBinderFolder" title="Carica un'intera cartella con la sua struttura">+ Cartella</button>
+            <input type="file" id="binderFolderUploadInput" webkitdirectory directory multiple hidden />
+            <button class="btn small" id="btnOpenBinderFolder" title="Apri cartella in Explorer o URL Cloud">Explorer</button>
+          </div>
+        </div>
+
+        <div class="binder-file-list" id="binderFileList"></div>
+      </div>
+
+      <!-- Brass Binder Rings Center Spine -->
+      <div class="binder-rings" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+
+      <!-- Right Binder Page: Live Preview -->
+      <div class="binder-page right-page">
+        <div class="preview-header">
+          <div>
+            <h3 id="previewFileName">Seleziona un documento</h3>
+            <small id="previewFileMeta">Anteprima PDF, immagini, DOCX e testi</small>
+          </div>
+          <div class="preview-actions hidden" id="previewActions">
+            <button class="btn small" id="btnPreviewOcr" title="Estrai testo / OCR e salva come promemoria">OCR / Testo</button>
+            <button class="btn small" id="btnPreviewReveal" title="Mostra file in Explorer">Mostra</button>
+            <button class="btn small primary" id="btnPreviewOpenOs" title="Apri con il programma predefinito di Windows">Apri con…</button>
+          </div>
+        </div>
+        <div class="preview-stage" id="previewStage">
+          <div class="preview-empty">
+            <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+            <p>Clicca un file a sinistra per visualizzare l'anteprima qui.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: HOME & GLOBAL SEARCH ==================== -->
+  <div class="modal-backdrop hidden" id="homeModal">
+    <div class="sheet-modal wide" role="dialog" aria-modal="true">
+      <button class="modal-close" data-close="homeModal" aria-label="Chiudi">✕</button>
+      <div class="sheet-head">
+        <div>
+          <span class="pill">HOME ARCHIVIO</span>
+          <h2>Ricerca Globale & Riepilogo</h2>
+        </div>
+      </div>
+
+      <div class="global-search-bar">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="globalSearchInput" placeholder="Cerca documenti, libri, foto, lavagne e appunti..." autocomplete="off" />
+      </div>
+
+      <div class="home-stats-grid" id="homeStatsGrid"></div>
+
+      <div id="globalSearchResults" class="search-results-area">
+        <p class="muted-hint">Digita almeno una parola per cercare in tutto l'archivio SQLite e nelle cartelle collegate.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: OCR / PDF CONVERSION ==================== -->
+  <div class="modal-backdrop hidden" id="ocrModal">
+    <div class="sheet-modal wide" role="dialog" aria-modal="true">
+      <button class="modal-close" data-close="ocrModal" aria-label="Chiudi">✕</button>
+      <div class="sheet-head">
+        <div>
+          <span class="pill amber">SCRIVANIA · OCR & CONVERSIONE</span>
+          <h2>Converti PDF / Immagine / DOCX in Testo</h2>
+        </div>
+        <div class="ocr-engine-pill" id="ocrEngineStatus">Controllo motore...</div>
+      </div>
+
+      <div class="ocr-layout">
+        <div class="ocr-controls">
+          <label class="dropzone" id="ocrDropzone">
+            <input type="file" id="ocrFileInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,.docx,.txt,.md,.rtf" hidden />
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+            <strong>Trascina qui un file o clicca per scegliere</strong>
+            <small>PDF digitali o scansionati, JPG/PNG/TIFF, DOCX, TXT</small>
+          </label>
+          <div class="ocr-note" id="ocrMetaNote"></div>
+
+          <div class="ocr-archive-list-wrap">
+            <h4>Testi già archiviati in SQLite</h4>
+            <div class="ocr-archive-list" id="ocrArchiveList"></div>
+          </div>
+        </div>
+
+        <div class="ocr-output-col">
+          <div class="form-row">
+            <label for="ocrTitleInput">Titolo documento</label>
+            <input type="text" id="ocrTitleInput" placeholder="Es. Verbale riunione marzo" />
+          </div>
+          <div class="form-row grow">
+            <label for="ocrResultText">Testo estratto (modificabile)</label>
+            <textarea id="ocrResultText" placeholder="Il testo estratto da PDF/OCR apparirà qui..."></textarea>
+          </div>
+          <div class="ocr-save-bar">
+            <label class="check-inline">
+              <input type="checkbox" id="ocrCreateReminder" checked />
+              Crea anche un promemoria digitale
+            </label>
+            <div class="btn-group">
+              <button class="btn small" id="btnOcrExportTxt">Scarica .TXT</button>
+              <button class="btn small" id="btnOcrExportMd">Scarica .MD</button>
+              <button class="btn small" id="btnOcrExportDocx">Scarica .DOCX</button>
+              <button class="btn primary" id="btnOcrSaveDb">Salva in SQLite</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: REMINDERS (SQLite) ==================== -->
+  <div class="modal-backdrop hidden" id="remindersModal">
+    <div class="sheet-modal wide" role="dialog" aria-modal="true">
+      <button class="modal-close" data-close="remindersModal" aria-label="Chiudi">✕</button>
+      <div class="sheet-head">
+        <div>
+          <span class="pill emerald">ARCHIVIO SQLITE</span>
+          <h2>Promemoria Digitali & Note</h2>
+        </div>
+      </div>
+
+      <div class="reminders-layout">
+        <form class="reminder-form" id="reminderForm">
+          <h4 id="reminderFormTitle">Nuovo promemoria</h4>
+          <input type="hidden" id="remId" />
+          <div class="form-row">
+            <label for="remTitle">Titolo *</label>
+            <input type="text" id="remTitle" required placeholder="Cosa vuoi ricordare?" />
+          </div>
+          <div class="form-row">
+            <label for="remContent">Dettagli</label>
+            <textarea id="remContent" rows="5" placeholder="Appunti, riferimenti, testo estratto..."></textarea>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="remPriority">Priorità</label>
+              <select id="remPriority">
+                <option value="bassa">Bassa</option>
+                <option value="media" selected>Media</option>
+                <option value="alta">Alta</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="remDue">Scadenza</label>
+              <input type="date" id="remDue" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="remTags">Tag (separati da virgola)</label>
+            <input type="text" id="remTags" placeholder="es. fisco, contratto, urgente" />
+          </div>
+          <label class="check-inline">
+            <input type="checkbox" id="remPinned" /> Fissa in alto
+          </label>
+          <div class="btn-group">
+            <button type="button" class="btn small hidden" id="btnCancelRemEdit">Annulla</button>
+            <button type="submit" class="btn primary">Salva promemoria</button>
+          </div>
+        </form>
+
+        <div class="reminders-list-col">
+          <div class="reminders-filter-bar">
+            <input type="search" id="remFilterInput" placeholder="Filtra promemoria..." />
+          </div>
+          <div class="reminders-list" id="remindersList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BINDER CREATE / EDIT ==================== -->
+  <div class="modal-backdrop hidden" id="binderFormModal">
+    <div class="sheet-modal" role="dialog" aria-modal="true">
+      <button class="modal-close" data-close="binderFormModal" aria-label="Chiudi">✕</button>
+      <div class="sheet-head">
+        <div>
+          <span class="pill">CONFIGURAZIONE FALDONE</span>
+          <h2 id="binderFormTitle">Nuovo Faldone</h2>
+        </div>
+      </div>
+      <form id="binderForm" class="clean-form">
+        <input type="hidden" id="bfId" />
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="bfName">Nome faldone *</label>
+            <input type="text" id="bfName" required placeholder="Es. Contratti Casa" />
+          </div>
+          <div class="form-row">
+            <label for="bfLabel">Etichetta dorso</label>
+            <input type="text" id="bfLabel" maxlength="18" placeholder="Es. 2026 / URG" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="bfZone">Posizione nella stanza</label>
+            <select id="bfZone">
+              <option value="scrivania">Scrivania (in corso)</option>
+              <option value="mobile">Mobile faldoni (in evidenza)</option>
+              <option value="scaffale" selected>Scaffale (da conservare)</option>
+              <option value="archivio">Solo Archivio globale</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="bfLocType">Tipo archivio</label>
+            <select id="bfLocType">
+              <option value="local">Cartella Locale</option>
+              <option value="network">Percorso di Rete (UNC)</option>
+              <option value="cloud">Cloud Online / Sync</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="bfPath">Percorso cartella (locale, rete o cartella Cloud sincronizzata)</label>
+          <div class="input-with-btn">
+            <input type="text" id="bfPath" placeholder="es. D:\Documenti\Fatture o \\NAS\Archivio" />
+            <button type="button" class="btn small" id="btnBrowseFolder">Sfoglia…</button>
+          </div>
+        </div>
+
+        <div class="form-grid-2" id="cloudFieldsRow">
+          <div class="form-row">
+            <label for="bfCloudProvider">Servizio Cloud (opzionale)</label>
+            <input type="text" id="bfCloudProvider" placeholder="es. Google Drive, OneDrive, Dropbox" />
+          </div>
+          <div class="form-row">
+            <label for="bfCloudUrl">URL Cloud online (opzionale)</label>
+            <input type="url" id="bfCloudUrl" placeholder="https://drive.google.com/..." />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>Colore dorso</label>
+          <div class="color-swatches" id="bfColorSwatches">
+            <button type="button" class="swatch" data-color="#8b4528" style="--sw:#8b4528"></button>
+            <button type="button" class="swatch" data-color="#2f5d50" style="--sw:#2f5d50"></button>
+            <button type="button" class="swatch" data-color="#354a6b" style="--sw:#354a6b"></button>
+            <button type="button" class="swatch" data-color="#5c4a72" style="--sw:#5c4a72"></button>
+            <button type="button" class="swatch" data-color="#7a2f3a" style="--sw:#7a2f3a"></button>
+            <button type="button" class="swatch" data-color="#9a6b2f" style="--sw:#9a6b2f"></button>
+            <button type="button" class="swatch" data-color="#45505b" style="--sw:#45505b"></button>
+          </div>
+          <input type="hidden" id="bfColor" value="#8b4528" />
+        </div>
+
+        <div class="form-row">
+          <label for="bfDesc">Descrizione / Note</label>
+          <textarea id="bfDesc" rows="2" placeholder="Breve nota sul contenuto di questo faldone"></textarea>
+        </div>
+
+        <div class="btn-group right">
+          <button type="button" class="btn" data-close="binderFormModal">Annulla</button>
+          <button type="submit" class="btn primary">Salva faldone</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EXTERNAL TOOLS MANAGER ==================== -->
+  <div class="modal-backdrop hidden" id="toolsModal">
+    <div class="sheet-modal wide" role="dialog" aria-modal="true">
+      <button class="modal-close" data-close="toolsModal" aria-label="Chiudi">✕</button>
+      <div class="sheet-head">
+        <div>
+          <span class="pill">INTEGRAZIONI ESTERNE</span>
+          <h2>Programmi Collegati alla Scrivania</h2>
+        </div>
+      </div>
+
+      <div class="tools-layout">
+        <div class="tools-existing-list" id="toolsExistingList"></div>
+        <form id="toolForm" class="clean-form tool-add-form">
+          <h4>Aggiungi nuovo collegamento</h4>
+          <div class="form-row">
+            <label for="tfName">Nome programma *</label>
+            <input type="text" id="tfName" required placeholder="Es. Scanner PDF" />
+          </div>
+          <div class="form-row">
+            <label for="tfSubtitle">Sottotitolo</label>
+            <input type="text" id="tfSubtitle" placeholder="Es. Acquisizione rapida" />
+          </div>
+          <div class="form-row">
+            <label for="tfTarget">Percorso .exe / .bat / .py o URL *</label>
+            <input type="text" id="tfTarget" required placeholder="es. C:\Programmi\App\app.exe" />
+          </div>
+          <div class="form-row">
+            <label for="tfDesc">Descrizione</label>
+            <input type="text" id="tfDesc" placeholder="A cosa serve questo programma" />
+          </div>
+          <div class="form-row">
+            <label for="tfAccent">Colore accento</label>
+            <input type="color" id="tfAccent" value="#c98a3b" />
+          </div>
+          <button type="submit" class="btn primary">Aggiungi alla scrivania</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Small Help / About Floating Button (?) -->
+  <button class="help-fab" id="btnOpenHelp" title="Guida e informazioni su MyDigitalArchive" aria-label="Apri guida e informazioni">?</button>
+
+  <!-- ==================== MODAL: HELP & ABOUT ==================== -->
+  <div class="modal-backdrop hidden" id="helpModal">
+    <div class="sheet-modal help-modal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+      <button class="modal-close" data-close="helpModal" aria-label="Chiudi">✕</button>
+      <div class="help-credits">Ideato e realizzato da Luca Corallo - dicembre 2026</div>
+      <div class="sheet-head">
+        <div>
+          <span class="pill amber">GUIDA ALL'USO</span>
+          <h2 id="helpModalTitle">Come usare MyDigitalArchive</h2>
+        </div>
+      </div>
+
+      <div class="help-content">
+        <p class="help-intro">
+          <strong>MyDigitalArchive</strong> è una stanza archivio digitale interattiva per organizzare pratiche, faldoni, documenti, appunti e strumenti di lavoro in un ambiente visivo locale.
+        </p>
+
+        <section class="help-section">
+          <h3>Le 3 zone della stanza</h3>
+          <ul>
+            <li><strong>La tua Scrivania (tasto <code>2</code>):</strong> pratiche e faldoni in corso, con area di trascinamento rapido per archiviare subito nuovi file.</li>
+            <li><strong>Mobile Faldoni (tasto <code>3</code>):</strong> mobile con ante in legno apribili dedicato ai faldoni <em>in evidenza</em>.</li>
+            <li><strong>Scaffale Archivio (tasto <code>4</code>):</strong> libreria per i faldoni <em>da conservare</em>, l'archivio storico e i collegamenti cloud.</li>
+            <li><strong>Vista Stanza (tasto <code>1</code>):</strong> torna alla vista d'insieme seduto alla scrivania.</li>
+          </ul>
+        </section>
+
+        <section class="help-section">
+          <h3>Gestione dei faldoni e dei file</h3>
+          <ul>
+            <li>Clicca <strong>+ Nuovo faldone</strong> per collegare una <strong>cartella locale</strong> (con pulsante <em>Sfoglia…</em>), un percorso di <strong>rete UNC</strong> (<code>\\server\cartella</code>) o un servizio <strong>Cloud</strong>.</li>
+            <li>Quando apri un fascicolo trovi il <strong>breadcrumb</strong> in alto (<em>Stanza › Zona › Faldone › Sottocartella › File</em>) per orientarti e tornare rapidamente ai livelli precedenti.</li>
+            <li>Puoi aggiungere file singoli o intere cartelle, oppure trascinarli direttamente nell'elenco dei documenti. Ogni elemento si può aprire, rinominare o eliminare.</li>
+            <li>Nella pagina di destra hai l'<strong>anteprima live</strong> per PDF, immagini, documenti Word (<code>.docx</code>), file di testo/codice, audio e video, oltre ai pulsanti <em>Mostra</em> e <em>Apri con…</em>.</li>
+          </ul>
+        </section>
+
+        <section class="help-section">
+          <h3>Strumenti della scrivania</h3>
+          <ul>
+            <li><strong>OCR / PDF:</strong> estrae il testo da PDF digitali o scansionati, immagini e <code>.docx</code> (con supporto Tesseract <code>ita+eng</code> se installato). Puoi esportare in <code>.txt</code>, <code>.md</code>, <code>.docx</code> o salvare in SQLite creando un promemoria.</li>
+            <li><strong>Promemoria:</strong> note digitali salvate in locale con priorità, scadenza, tag e fissaggio in alto.</li>
+            <li><strong>Porta foto:</strong> clicca la cornice sul lato destro della scrivania per inserire una tua immagine personalizzata (salvata automaticamente in locale).</li>
+            <li><strong>Avvio Windows:</strong> dalla scrivania clicca il dispositivo Avvio Windows per attivare o disattivare l’apertura automatica al login.</li>
+            <li><strong>Finestra e tray:</strong> chiudi la finestra con la X per nasconderla nell’area di notifica. Usa Apri archivio per mostrarla e Esci per terminare l’applicazione.</li>
+            <li><strong>Backup USB / HDD:</strong> dalla vista Scrivania espansa apri Backup per creare o ripristinare un archivio su un’unità esterna.</li>
+            <li><strong>Calcolatrice:</strong> il pulsantino <em>Calc</em> sul lato destro apre direttamente la Calcolatrice standard di Windows.</li>
+            <li><strong>Collegamenti:</strong> dalla freccia a sinistra apri la raccolta. Aggiungi siti HTTP/HTTPS, applicazioni .exe e cartelle Explorer con <em>Nuovo collegamento</em>. Cerca, filtra e trascina le schede per riordinarle, oppure usa le frecce. L’accesso rapido apre cartelle e strumenti Windows.</li>
+            <li><strong>Dati riservati:</strong> nelle schede puoi salvare nome utente, password e note cifrati con Windows DPAPI per l’account corrente. Usa <em>Dati riservati</em> per consultarli o copiarli. Le destinazioni e i nomi delle schede restano visibili. Su un altro PC o account potrebbe essere necessario reinserire i dati riservati. Collegamenti è disponibile sul PC locale.</li>
+            <li><strong>Agenda e To-Do:</strong> clicca il calendario sulla parete. Il LED è rosso per attività scadute o in scadenza oggi, arancione per i prossimi tre giorni e verde quando non ci sono scadenze vicine. Seleziona un giorno nel calendario per consultarlo.</li>
+            <li><strong>Agenda cartacea:</strong> sotto il calendario apri il pulsante con il libro. Scrivi sulla pagina del giorno e salva in SQLite. Cambiando giorno o chiudendo la finestra, le modifiche vengono salvate automaticamente.</li>
+            <li><strong>Mappamondo:</strong> sul lato destro del Mobile Faldoni trovi un mappamondo in ottone che apre Google Maps.</li>
+            <li><strong>Lampada:</strong> clicca la lampada in ottone a sinistra per regolare l'atmosfera luminosa della scrivania.</li>
+            <li><strong>Mostra / Nascondi scrivania:</strong> pulsante in alto per liberare la vista sui mobili. Si nasconde automaticamente quando passi a <em>Mobile</em> o <em>Scaffale</em> e ricompare in <em>Stanza</em> e <em>Scrivania</em>.</li>
+            <li><strong>Programmi collegati:</strong> barra in basso per avviare con un clic i tuoi eseguibili, script o URL preferiti.</li>
+          </ul>
+        </section>
+
+        <section class="help-section">
+          <h3>Taccuini, Lavagna, libri e foto</h3>
+          <ul>
+            <li><strong>Cassaforte:</strong> il lucchetto in alto apre FolderEncrypt. Dal faldone puoi copiare il percorso per selezionarlo in FolderEncrypt. PIN, 2FA, cifratura e blocco automatico si gestiscono nella sua finestra.</li>
+            <li><strong>Taccuini:</strong> dalla scrivania apri Agende e pagine per organizzare i tuoi appunti. Puoi scegliere lo sfondo nelle impostazioni della Scrivania &amp; Agende. I taccuini aperti seguono lo sfondo scelto. Trovi anche i preferiti nella vista Scrivania espansa.</li>
+            <li><strong>Lavagna:</strong> il pulsante sotto Taccuini apre la lavagna interattiva. Crea e organizza schede, collega idee con fili e passa tra i casi tramite Gestione Casi. Il pulsante Salva è accanto al nome del caso e le modifiche vengono salvate anche automaticamente.</li>
+            <li><strong>Libri · Lettura:</strong> entra in Relax e scegli Lettura. Seleziona o carica PDF ed EPUB, cerca per titolo o nome file e scegli l’ordinamento. Clicca una copertina per leggere.</li>
+            <li><strong>Foto:</strong> da Relax apri Foto per aggiungere immagini alla raccolta. Puoi cercarle, ordinarle, rinominarle e sfogliarle a schermo intero con la sequenza automatica.</li>
+            <li><strong>Salotto immersivo:</strong> in Relax scegli l’atmosfera, accendi il camino e usa il giradischi per ascoltare i tuoi file audio. Foto in sequenza mostra anche la raccolta fotografica.</li>
+          </ul>
+        </section>
+
+        <section class="help-section">
+          <h3>Ricerca, temi e scorciatoie</h3>
+          <ul>
+          <li><code>Ctrl+K</code> o la lente in alto apre la <strong>Ricerca Globale</strong> da ogni stanza. Cerca faldoni, file, promemoria, testi OCR, programmi, libri, foto, lavagne, taccuini pubblici e To-Do. A ricerca vuota trovi la cronologia delle aperture recenti.</li>
+            <li>In alto a destra puoi cambiare tra <strong>4 temi grafici</strong> (<em>Studio</em>, <em>Chiaro</em>, <em>Notte</em>, <em>Smeraldo</em>) e attivare lo <strong>schermo intero</strong> (<code>F11</code>).</li>
+            <li><code>1</code>–<code>4</code>: cambia zona · <code>Esc</code>: chiude la finestra aperta o torna alla stanza.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+
+  <dialog id="vaultDialog" class="vault-dialog">
+    <h2>🔐 Cassaforte</h2>
+    <p>Gestisci le cartelle protette con FolderEncrypt. PIN, 2FA, blocco automatico e registro sono disponibili nell’app dedicata.</p>
+    <p id="vaultStatus" role="status"></p>
+    <div id="vaultFolderContext" hidden>
+      <label for="vaultFolderPath">Cartella del faldone</label>
+      <input id="vaultFolderPath" readonly>
+      <button type="button" class="btn" id="copyVaultPath">Copia percorso</button>
+      <p>In FolderEncrypt scegli Aggiungi cartella e seleziona questo percorso.</p>
+    </div>
+    <div class="vault-actions">
+      <button type="button" class="btn" id="closeVault">Chiudi</button>
+      <button type="button" class="btn primary" id="launchVault">Apri FolderEncrypt</button>
+    </div>
+  </dialog>
+
+  <dialog id="paperAgendaDialog" class="paper-agenda-dialog">
+    <header><span>✦ Agenda personale</span><button type="button" id="closePaperAgenda" aria-label="Chiudi agenda">✕</button></header>
+    <div class="paper-page">
+      <div class="paper-date-nav">
+        <button type="button" id="paperPrev" aria-label="Giorno precedente">‹</button>
+        <label>Data <input type="date" id="paperDate"></label>
+        <button type="button" id="paperNext" aria-label="Giorno successivo">›</button>
+      </div>
+      <h2 id="paperDayTitle"></h2>
+      <textarea id="paperContent" maxlength="200000" placeholder="Scrivi qui i tuoi appunti del giorno…" aria-label="Appunti della giornata"></textarea>
+    </div>
+    <footer><small id="paperStatus" role="status"></small><button type="button" class="btn primary" id="savePaperAgenda">Salva pagina</button></footer>
+  </dialog>
+
+  <!-- Toast notifications -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<script src="/static/app.js?v=31"></script>
+  <script src="/static/connections.js?v=1"></script>
+<script src="/static/relax.js?v=5"></script>
+  <script src="/static/choices/js/lib/markdown-engine.js"></script>
+  <script src="/static/md-editor.js?v=2"></script>
+  <script src="/static/photos.js?v=1"></script>
+  <script src="/static/vault.js?v=1"></script>
+  <script src="/static/paper-agenda.js?v=1"></script>
+  <script src="/static/notebooks.js"></script>
+  <script src="/static/backup.js?v=2"></script>
+  <dialog id="backupDialog" class="backup-dialog">
+    <header><h2>Backup e ripristino</h2><button type="button" id="closeBackup" aria-label="Chiudi backup e ripristino">✕</button></header>
+    <p>Salva database, allegati e documenti dei faldoni su un'unità esterna.</p>
+    <label>Unità esterna <select id="backupDrive"><option value="">Seleziona un'unità</option></select></label>
+    <button type="button" id="refreshDrives">Aggiorna unità</button>
+    <label>Cartella di destinazione <input id="backupDirectory" placeholder="Esempio E:\Backup"></label>
+    <small id="driveSpace"></small>
+    <section><h3>Dimensioni da salvare</h3><div id="backupInventory">Calcolo in corso…</div></section>
+    <button type="button" id="createBackup">Crea backup ZIP</button>
+    <section><h3>Ripristina da backup</h3>
+      <button type="button" id="listBackups">Elenca backup nella cartella</button>
+      <select id="backupArchive"><option value="">Seleziona un backup</option></select>
+      <label>Cartella locale vuota per i documenti ripristinati <input id="restoreDirectory" placeholder="Esempio C:\ArchivioRipristinato"></label>
+      <button type="button" id="restoreBackup">Ripristina e attiva</button>
+    </section>
+    <p id="backupStatus" role="status" aria-live="polite"></p>
+  </dialog>
+
+  <dialog id="windowsStartupDialog" class="startup-dialog">
+    <h2>Avvio con Windows</h2>
+    <p>Apri MyDigitalArchive quando accedi a Windows.</p>
+    <label><input id="windowsStartupEnabled" type="checkbox"> Avvio automatico</label>
+    <p id="windowsStartupStatus" role="status"></p>
+    <div><button type="button" id="closeWindowsStartup">Chiudi</button>
+    <button type="button" id="saveWindowsStartup">Salva</button></div>
+  </dialog>
+  <link rel="stylesheet" href="/static/windows-startup.css?v=2">
+  <script src="/static/windows-startup.js"></script>
+  <dialog id="appearanceDialog" class="appearance-dialog">
+    <h2>Aspetto della stanza</h2>
+    <p>Personalizza il tema e le finiture dei mobili.</p>
+    <fieldset>
+      <legend>Tema grafico</legend>
+      <div class="appearance-themes" role="group" aria-label="Tema grafico">
+        <button type="button" class="theme-dot active" data-theme-set="studio" style="--td:#c98a3b">Studio</button>
+        <button type="button" class="theme-dot" data-theme-set="chiaro" style="--td:#e8dfd1">Chiaro</button>
+        <button type="button" class="theme-dot" data-theme-set="notte" style="--td:#3f6fa8">Notte</button>
+        <button type="button" class="theme-dot" data-theme-set="smeraldo" style="--td:#2f7d5d">Smeraldo</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Finitura</legend>
+      <div class="material-options">
+        <label><input type="radio" name="furnitureMaterial" value="classico"><span class="material-sample classico"></span>Classico</label>
+        <label><input type="radio" name="furnitureMaterial" value="rovere"><span class="material-sample rovere"></span>Rovere</label>
+        <label><input type="radio" name="furnitureMaterial" value="noce"><span class="material-sample noce"></span>Noce</label>
+        <label><input type="radio" name="furnitureMaterial" value="metallo"><span class="material-sample metallo"></span>Metallo</label>
+      </div>
+    </fieldset>
+    <p id="appearanceStatus" role="status"></p>
+    <button type="button" id="closeAppearance" class="hud-action-btn">Chiudi</button>
+  </dialog>
+  <link rel="stylesheet" href="/static/appearance.css?v=2">
+  <script src="/static/appearance.js?v=2"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

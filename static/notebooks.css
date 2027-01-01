@@ -1,0 +1,16 @@
+.desk-notebooks{display:flex;align-items:center;justify-content:center;gap:12px;width:232px;min-height:116px;box-sizing:border-box;border:5px solid #a87b38;border-radius:12px;background:linear-gradient(145deg,#344d40,#17271f);box-shadow:inset 0 0 0 2px #d6b674,0 5px 10px #0006;color:#f5e1b5;text-decoration:none;cursor:pointer}
+.desk-notebooks:hover,.desk-notebooks:focus-visible{border-color:#e4b85e;outline:2px solid #f5d992;outline-offset:2px}
+.desk-notebooks span{display:grid;gap:4px}.desk-notebooks strong{font-size:19px}.desk-notebooks small{font-size:12px;color:#dfc99e}
+
+.desk-favorite-notebooks{margin:12px 0;padding:12px;border:1px solid #aa804c77;border-radius:12px;background:#20150ed9;color:#eed8ae;box-sizing:border-box}
+.desk-favorite-notebooks h3{margin:0 0 8px;font-size:15px}
+.desk-favorite-notebooks #deskFavoriteList{display:grid;gap:6px;max-height:210px;overflow:auto}
+.desk-favorite-notebooks a{color:#f3d28a;text-decoration:none}
+.desk-favorite-notebooks a:hover{text-decoration:underline}
+.desk-favorite-notebooks .favorite-link{display:flex;align-items:center;gap:9px;padding:7px;border-radius:6px;background:#ffffff0b}
+.desk-favorite-notebooks .favorite-dot{width:12px;height:20px;border-radius:3px;flex:none;border:1px solid #d5b67c}
+.desk-favorite-notebooks small{color:#cdbb9e}
+
+.desk-notebooks{width:100%;min-width:0}
+.desk-favorite-notebooks{display:none;flex:none;margin:0}
+body[data-view="scrivania"] .desk-favorite-notebooks{display:block}

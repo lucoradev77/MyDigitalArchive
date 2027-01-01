@@ -1,0 +1,12 @@
+.room-chair,.room-shredder{position:absolute;z-index:6;transition:bottom .52s var(--ease-cinematic),opacity .4s,transform .52s var(--ease-cinematic)}
+.room-chair{position:fixed;z-index:12;left:1.6%;bottom:22%;width:clamp(85px,12vw,205px);height:auto;pointer-events:none;filter:drop-shadow(0 8px 8px #0005);clip-path:inset(0 0 13vh 0)}
+.room-chair svg,.room-shredder svg{display:block;width:100%;height:auto}
+body[data-desk-hidden="true"] .room-chair{bottom:5%;clip-path:none}
+body[data-view="scrivania"] .room-chair{opacity:0}
+.room-shredder{position:fixed;z-index:20;display:none;left:57.5%;bottom:5%;width:clamp(52px,6.2vw,105px);padding:0;border:0;background:transparent;color:#f5dfbd;cursor:pointer;filter:drop-shadow(0 5px 5px #0005)}
+.room-shredder span{display:inline-block;padding:3px 9px;border:1px solid #a87b49;border-radius:20px;background:#302219;color:#f1d29a;font:600 11px/1.3 system-ui,sans-serif}
+.room-shredder:hover,.room-shredder:focus-visible{filter:drop-shadow(0 0 7px #dca35b);transform:translateY(-2px)}
+body[data-view="room"][data-desk-hidden="true"] .room-shredder{display:block}
+body:not([data-view="room"]) .room-shredder,body:not([data-view="room"]) .room-chair{display:none}
+@media(max-width:980px){.room-shredder{left:56%;width:55px}.room-chair{width:90px}}
+@media(prefers-reduced-motion:reduce){.room-chair,.room-shredder{transition:none}}

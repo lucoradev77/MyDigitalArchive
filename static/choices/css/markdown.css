@@ -1,0 +1,428 @@
+/* ==========================================================================
+   MARKDOWN.CSS - Stili di Scrittura a Mano, Tipografia e Blocchi di Codice/Bash
+   ========================================================================== */
+
+/* Font Calligrafici e di Scrittura a Mano */
+.page-rendered-preview.font-handwriting-1,
+.page-textarea.font-handwriting-1 {
+  font-family: 'Caveat', 'Segoe Script', 'Brush Script MT', cursive;
+  letter-spacing: 0.3px;
+}
+
+.page-rendered-preview.font-handwriting-2,
+.page-textarea.font-handwriting-2 {
+  font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+  letter-spacing: 0.2px;
+}
+
+.page-rendered-preview.font-handwriting-3,
+.page-textarea.font-handwriting-3 {
+  font-family: 'Kalam', 'Segoe Print', cursive;
+  letter-spacing: 0.2px;
+}
+
+.page-rendered-preview.font-handwriting-4,
+.page-textarea.font-handwriting-4 {
+  font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
+  letter-spacing: 0.15px;
+}
+
+.page-rendered-preview.font-handwriting-5,
+.page-textarea.font-handwriting-5 {
+  font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe Print', cursive;
+  letter-spacing: 0.1px;
+}
+
+.page-rendered-preview.font-handwriting-6,
+.page-textarea.font-handwriting-6 {
+  font-family: 'Dancing Script', 'Segoe Script', 'Brush Script MT', cursive;
+  letter-spacing: 0.2px;
+}
+
+.note-page-view.ruled-alignment .page-rendered-preview {
+  background-color: rgba(251, 249, 244, 0.86);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--ruled-spacing, 32px) - 1px),
+    rgba(180, 160, 130, 0.42) calc(var(--ruled-spacing, 32px) - 1px),
+    rgba(180, 160, 130, 0.42) var(--ruled-spacing, 32px)
+  );
+  background-position: 0 var(--ruled-start, 0px);
+  background-size: 100% var(--ruled-spacing, 32px);
+  background-repeat: repeat-y;
+}
+
+.note-page-view.ruled-alignment .page-rendered-preview .md-p {
+  line-height: var(--ruled-spacing, 32px);
+  margin-block: 0;
+}
+
+.page-rendered-preview.font-typewriter,
+.page-textarea.font-typewriter {
+  font-family: 'Special Elite', 'Courier New', Courier, monospace;
+  letter-spacing: -0.2px;
+}
+
+.page-rendered-preview.font-serif,
+.page-textarea.font-serif {
+  font-family: 'Lora', 'Georgia', Cambria, serif;
+}
+
+.page-rendered-preview.font-sans,
+.page-textarea.font-sans {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Dimensioni del Carattere */
+.page-rendered-preview.size-small { font-size: 15px; line-height: 1.6; }
+.page-rendered-preview.size-medium { font-size: 18px; line-height: 1.75; }
+.page-rendered-preview.size-large { font-size: 22px; line-height: 1.85; }
+
+/* Colori Inchiostro */
+.page-rendered-preview.ink-navy { color: #1c2541; }
+.page-rendered-preview.ink-black { color: #0f172a; }
+.page-rendered-preview.ink-sepia { color: #4a2810; }
+.page-rendered-preview.ink-green { color: #064e3b; }
+.page-rendered-preview.ink-burgundy { color: #701a75; }
+
+/* Intestazioni Markdown */
+.md-h1 {
+  font-size: 2.1em;
+  font-weight: 700;
+  margin: 0.6em 0 0.4em 0;
+  border-bottom: 2px solid rgba(184, 134, 11, 0.4);
+  padding-bottom: 0.2em;
+  line-height: 1.25;
+}
+
+.md-h2 {
+  font-size: 1.6em;
+  font-weight: 700;
+  margin: 0.8em 0 0.3em 0;
+  border-bottom: 1px dashed rgba(184, 134, 11, 0.3);
+  padding-bottom: 0.15em;
+  line-height: 1.3;
+}
+
+.md-h3 {
+  font-size: 1.3em;
+  font-weight: 600;
+  margin: 0.7em 0 0.25em 0;
+  line-height: 1.35;
+}
+
+.md-h4, .md-h5, .md-h6 {
+  font-size: 1.1em;
+  font-weight: 600;
+  margin: 0.6em 0 0.2em 0;
+}
+
+.md-p {
+  margin-bottom: 0.8em;
+  line-height: inherit;
+}
+
+/* Linea Divisoria */
+.md-hr {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b8860b, transparent);
+  margin: 1.4em 0;
+}
+
+/* Citazioni / Note a Margine */
+.md-quote {
+  display: flex;
+  background: rgba(254, 249, 231, 0.7);
+  border-left: 4px solid #b8860b;
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin: 1em 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+.md-quote-text {
+  font-style: italic;
+}
+
+/* Tabelle Markdown */
+.md-table-wrapper {
+  overflow-x: auto;
+  margin: 1.2em 0;
+}
+
+.md-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.md-table th {
+  background: #f4eee2;
+  padding: 10px 14px;
+  font-weight: 700;
+  text-align: left;
+  border-bottom: 2px solid #dcd3c1;
+  font-size: 0.9em;
+}
+
+.md-table td {
+  padding: 8px 14px;
+  border-bottom: 1px solid #eee7db;
+  font-size: 0.9em;
+}
+
+.md-table tr:hover td {
+  background: #faf6ee;
+}
+
+/* Liste e Checklist */
+.md-ul {
+  padding-left: 24px;
+  margin-bottom: 0.8em;
+}
+
+.md-li {
+  margin-bottom: 0.3em;
+}
+
+.md-checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0.4em;
+  user-select: none;
+}
+
+.md-checklist-item.completed {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+.md-checkbox {
+  font-size: 1.15em;
+  color: #b8860b;
+}
+
+.md-checkbox.checked {
+  color: #10b981;
+}
+
+/* Link e Immagini */
+.md-link {
+  color: #0369a1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  display: inline;
+  gap: 3px;
+  line-height: inherit;
+  vertical-align: baseline;
+  font-weight: 600;
+}
+
+.md-link i { line-height: 0; vertical-align: middle; }
+
+.md-link:hover {
+  color: #0284c7;
+}
+
+.md-image-card {
+  margin: 1.2em 0;
+  display: inline-block;
+  background: #ffffff;
+  padding: 8px 8px 12px 8px;
+  border-radius: 6px;
+  border: 1px solid #e0d8cc;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  max-width: 100%;
+}
+
+.md-image-card img {
+  max-width: 100%;
+  max-height: 480px;
+  border-radius: 4px;
+  display: block;
+}
+
+.md-image-resizable { position: relative; box-sizing: border-box; resize: both; overflow: auto; min-width: 100px; min-height: 80px; }
+.md-image-resizable img { width: 100%; height: 100%; object-fit: contain; }
+.md-image-resizable::after {
+  content: '↘';
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px 0 0 0;
+  background: rgba(28, 37, 65, .78);
+  color: white;
+  font: 16px/20px Arial, sans-serif;
+  text-align: center;
+  pointer-events: none;
+}
+
+.md-image-download {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 5px;
+  margin: 8px auto 0;
+  padding: 5px 9px;
+  border: 1px solid #d8cdbb;
+  border-radius: 5px;
+  color: #36546a;
+  background: #fffdf8;
+  font: 600 0.78rem/1.2 'Inter', 'Segoe UI', sans-serif;
+  text-decoration: none;
+}
+.md-image-download:hover { background: #f3ecdf; color: #0369a1; }
+.md-image-caption {
+  display: none;
+  font-size: 0.82em;
+  color: #6b5c50;
+  margin-top: 6px;
+  text-align: center;
+  font-style: italic;
+}
+
+/* Codice Inline */
+.md-inline-code {
+  background: rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(15, 23, 42, 0.15);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.88em;
+  color: #991b1b;
+}
+
+/* ==========================================================================
+   TERMINALE E CARDS PER BLOCCHI DI CODICE E BASH
+   ========================================================================== */
+.code-terminal-card {
+  background: #0f172a;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 1.4em 0;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+  border: 1px solid #1e293b;
+  font-family: 'Consolas', 'Fira Code', 'Monaco', monospace;
+}
+
+.code-terminal-header {
+  background: #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-bottom: 1px solid #334155;
+}
+
+.terminal-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.terminal-dots .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.terminal-dots .dot.red { background: #ef4444; }
+.terminal-dots .dot.yellow { background: #f59e0b; }
+.terminal-dots .dot.green { background: #10b981; }
+
+.terminal-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 0.5px;
+}
+
+.btn-copy-code {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #cbd5e1;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.2s;
+}
+
+.btn-copy-code:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.code-terminal-body {
+  padding: 14px 18px;
+  overflow-x: auto;
+}
+
+.code-pre {
+  margin: 0;
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #e2e8f0;
+}
+
+/* Token di Evidenziazione Sintattica */
+.tok-prompt {
+  color: #38bdf8;
+  font-weight: 700;
+  user-select: none;
+}
+
+.tok-cmd {
+  color: #4ade80;
+  font-weight: 700;
+}
+
+.tok-flag {
+  color: #fb923c;
+}
+
+.tok-string {
+  color: #fde047;
+}
+
+.tok-var {
+  color: #c084fc;
+}
+
+.tok-comment {
+  color: #64748b;
+  font-style: italic;
+}
+
+.tok-keyword {
+  color: #f43f5e;
+  font-weight: 700;
+}
+
+.tok-builtin {
+  color: #38bdf8;
+}
+
+.tok-number {
+  color: #a78bfa;
+}
+
+.tok-json-key {
+  color: #38bdf8;
+  font-weight: 600;
+}
+

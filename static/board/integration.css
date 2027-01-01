@@ -1,0 +1,39 @@
+.archive-board-nav{display:flex;align-items:center;gap:4px;padding-right:6px;border-right:1px solid #ffffff25}
+.archive-board-nav .btn{border-color:#b9915455;color:#f0d7ae;background:#b9915417;padding:6px 9px}
+.archive-board-nav .btn:hover{background:#b9915433}
+#topbar{top:8px;left:10px;right:10px;gap:6px;padding:6px 9px}
+.topbar-left,.topbar-center,.topbar-right{gap:5px}
+#palette,#inspector{top:var(--archive-toolbar-bottom,78px)}
+#palette{max-height:calc(100vh - var(--archive-toolbar-bottom,78px) - 12px)}
+@media(min-width:1400px){
+  #topbar,.topbar-left,.topbar-center,.topbar-right{flex-wrap:nowrap}
+  .board-title-input{width:125px}
+  .quick-case-search{width:110px}
+  #topbar .btn{padding:5px 7px}
+}
+
+.board-name-controls{display:flex;align-items:center;gap:5px;min-width:0}
+.board-name-controls .board-title-input{min-width:80px;width:clamp(100px,10vw,190px)}
+#btnSaveBoard:disabled{opacity:.5;cursor:default}
+
+/* Su schermi sotto Full HD la barra occupa due righe. */
+@media(max-width:1919px){
+  #topbar{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"left center" "right right";
+    align-items:center;
+    gap:6px 12px;
+  }
+  .topbar-left{grid-area:left;justify-content:flex-start;min-width:0}
+  .topbar-center{grid-area:center;justify-content:flex-end}
+  .topbar-right{grid-area:right;justify-content:flex-end;min-width:0}
+  .topbar-left,.topbar-center,.topbar-right{display:flex;flex-wrap:wrap}
+}
+@media(max-width:1050px){
+  #topbar{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"left" "center" "right";
+  }
+  .topbar-center,.topbar-right{justify-content:flex-start}
+}

@@ -1,0 +1,91 @@
+
+/* Finiture della stanza */
+body[data-material="rovere"]{
+  --furn-light:#d9b786;--furn-mid:#ae8052;--furn-dark:#775234;
+  --furn-edge:#89613d;--furn-grain:rgba(95,57,27,.12)
+}
+body[data-material="noce"]{
+  --furn-light:#966b4d;--furn-mid:#68432e;--furn-dark:#40291e;
+  --furn-edge:#533422;--furn-grain:rgba(34,17,9,.20)
+}
+body[data-material="metallo"]{
+  --furn-light:#a6b0b9;--furn-mid:#717e89;--furn-dark:#424e59;
+  --furn-edge:#53606b;--furn-grain:rgba(235,245,255,.10)
+}
+body:not([data-material="classico"])[data-material] .desk-top,
+body:not([data-material="classico"])[data-material] .cabinet-door,
+body:not([data-material="classico"])[data-material] .shelf-plank,
+body:not([data-material="classico"])[data-material] .shelf-base,
+body:not([data-material="classico"])[data-material] .shelf-crown,
+body:not([data-material="classico"])[data-material] .cabinet-top{
+  background:
+    repeating-linear-gradient(0deg,transparent 0 5px,var(--furn-grain) 6px,transparent 7px 12px),
+    linear-gradient(165deg,var(--furn-light),var(--furn-mid) 48%,var(--furn-dark));
+}
+body:not([data-material="classico"])[data-material] .shelf-frame,
+body:not([data-material="classico"])[data-material] .cabinet-body,
+body:not([data-material="classico"])[data-material] .cabinet-door{border-color:var(--furn-edge)}
+body:not([data-material="classico"])[data-material] .desk-front-edge{
+  background:linear-gradient(var(--furn-mid),var(--furn-dark))
+}
+body[data-material="metallo"] .cabinet-door,
+body[data-material="metallo"] .desk-top{
+  background:repeating-linear-gradient(0deg,transparent 0 2px,var(--furn-grain) 3px,transparent 4px 6px),
+             linear-gradient(110deg,var(--furn-dark),var(--furn-light) 35%,var(--furn-mid) 65%,var(--furn-dark))
+}
+/* Il pulsante mantiene contrasto anche nel tema chiaro. */
+body .hud-action-btn.primary,
+body[data-theme] .hud-action-btn.primary{
+  color:#fff;background:linear-gradient(135deg,#286047,#194632);
+  border-color:#4b856c
+}
+body[data-theme] .hud-action-btn.primary:hover{background:#20553e;color:#fff}
+.appearance-dialog{
+  width:min(440px,90vw);border:1px solid #aa8550;border-radius:16px;
+  padding:22px;background:#282019;color:#f5e1bb;box-shadow:0 12px 40px #0008
+}
+.appearance-dialog::backdrop{background:#0008}
+.appearance-dialog h2{margin:0;color:#f5d69c}
+.appearance-dialog fieldset{border:1px solid #705638;border-radius:10px;padding:12px}
+.material-options{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.material-options label{display:flex;align-items:center;gap:7px;cursor:pointer}
+.material-options input{accent-color:#d6a64f}
+.material-sample{width:26px;height:26px;border-radius:6px;border:1px solid #b4936a}
+.material-sample.classico{background:linear-gradient(135deg,#8d5c3b,#472b1c)}
+.material-sample.rovere{background:repeating-linear-gradient(0deg,#c59b67 0 3px,#b58a59 4px,#d9b786 6px)}
+.material-sample.noce{background:repeating-linear-gradient(0deg,#68432e 0 3px,#533422 4px,#966b4d 6px)}
+.material-sample.metallo{background:linear-gradient(120deg,#424e59,#a6b0b9,#717e89)}
+
+.appearance-themes {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+.appearance-themes .theme-dot {
+  width:auto;
+  height:auto;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:8px 10px;
+  border:1px solid #705638;
+  border-radius:8px;
+  background:#30241d;
+  color:#f5e1c4;
+  text-align:left;
+  cursor:pointer;
+}
+.appearance-themes .theme-dot::before {
+  content:"";
+  width:19px;
+  height:19px;
+  flex-shrink:0;
+  border:1px solid #ffffff70;
+  border-radius:50%;
+  background:var(--td);
+}
+.appearance-themes .theme-dot.active {
+  border-color:#e4b46c;
+  box-shadow:inset 0 0 0 1px #e4b46c;
+}
+.appearance-themes .theme-dot:hover { transform:none; border-color:#e4b46c; }

@@ -1,0 +1,1101 @@
+/* ==========================================================================
+   DESK.CSS - La Scrivania con PC & I Taccuini Colorati
+   ========================================================================== */
+
+:root {
+  --desk-wood-base: #2a1b12;
+  --desk-wood-light: #3e271a;
+  --desk-wood-dark: #1a0f0a;
+  --leather-brown: #5c3a21;
+  --brass-accent: #d4af37;
+  --paper-cream: #faf7ee;
+  --screen-bg: #0f172a;
+  --screen-card: #1e293b;
+  --screen-border: #334155;
+  --screen-text: #f1f5f9;
+  --screen-muted: #94a3b8;
+  --screen-accent: #38bdf8;
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 175, 55, 0.45) rgba(0, 0, 0, 0.2);
+}
+
+/* Scrollbar Visibili e Stilizzate per l'Interfaccia */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.45);
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.8);
+}
+
+body {
+  font-family: var(--font-ui);
+  background-color: var(--desk-wood-base);
+  color: #333;
+  min-height: 100vh;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+/* Texture Scrivania in Legno Massiccio con venature e luce soffusa (Temi Selezionabili) */
+.desk-surface {
+  min-height: 100vh;
+  background-attachment: fixed;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 60px;
+  transition: background 0.35s ease;
+}
+
+.desk-surface.theme-wood-dark {
+  background: 
+    radial-gradient(ellipse at 50% 15%, rgba(255, 236, 179, 0.18) 0%, transparent 65%),
+    radial-gradient(circle at 15% 10%, rgba(255, 215, 0, 0.12) 0%, transparent 40%),
+    repeating-linear-gradient(90deg, 
+      rgba(255, 255, 255, 0.012) 0px, 
+      rgba(0, 0, 0, 0.035) 120px, 
+      rgba(255, 255, 255, 0.015) 240px
+    ),
+    linear-gradient(180deg, #1f140e 0%, #2f1d14 35%, #24160f 70%, #160d08 100%);
+}
+
+.desk-surface.theme-wood-light {
+  background: 
+    radial-gradient(ellipse at 50% 15%, rgba(255, 255, 255, 0.35) 0%, transparent 65%),
+    repeating-linear-gradient(90deg, 
+      rgba(255, 255, 255, 0.03) 0px, 
+      rgba(0, 0, 0, 0.02) 100px, 
+      rgba(255, 255, 255, 0.03) 200px
+    ),
+    linear-gradient(180deg, #6b4e37 0%, #856347 35%, #73543b 70%, #523b28 100%);
+}
+
+.desk-surface.theme-slate {
+  background: 
+    radial-gradient(ellipse at 50% 15%, rgba(148, 163, 184, 0.18) 0%, transparent 65%),
+    linear-gradient(180deg, #090e17 0%, #172033 40%, #0d131f 70%, #06090e 100%);
+}
+
+.desk-surface.theme-custom {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Barra superiore della scrivania (Accessori, Lampada, Orologio, Audio) */
+.desk-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 36px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, transparent 100%);
+  color: #f5eedc;
+  z-index: 20;
+  gap: 20px;
+}
+
+/* Selettore a Tasto Singolo: Dashboard vs I tuoi taccuini & Agende */
+.desk-view-switcher {
+  display: flex;
+  align-items: center;
+  background: rgba(18, 11, 7, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 26px;
+  padding: 4px;
+  gap: 4px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.btn-desk-switch {
+  background: transparent;
+  border: none;
+  color: #d1b89d;
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.btn-desk-switch:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.btn-desk-switch.active {
+  background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%);
+  color: #1a0f05;
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(212, 175, 55, 0.45);
+}
+
+.btn-desk-switch i {
+  font-size: 1.15rem;
+}
+
+.desk-branding {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.desk-logo-icon {
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, #d4af37, #996515);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  color: #1a1006;
+  font-size: 24px;
+}
+
+.desk-title h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #fff8eb;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+}
+
+.desk-title p {
+  font-size: 0.8rem;
+  color: #d1b89d;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+}
+
+.desk-author-signature {
+  align-self: flex-start;
+  margin: 2px 0 0 10px;
+  color: #e6d5bd;
+  font-family: 'Caveat', 'Segoe Print', cursive;
+  font-size: 1.1rem;
+  font-style: italic;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: .9;
+  transform: rotate(-4deg);
+}
+
+.desk-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-desk-action {
+  background: rgba(30, 20, 15, 0.7);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  color: #f0e6d2;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+}
+
+.btn-desk-action:hover {
+  background: rgba(212, 175, 55, 0.2);
+  border-color: #d4af37;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.btn-desk-primary {
+  background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%);
+  color: #1a0f05;
+  font-weight: 600;
+  border: 1px solid #ffd700;
+}
+
+.btn-desk-primary:hover {
+  background: linear-gradient(135deg, #f3cf55 0%, #c79514 100%);
+  color: #000;
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+}
+
+/* Area Principale: Schermo del PC al centro della scrivania */
+.desk-main {
+  max-width: 1320px;
+  width: 94%;
+  margin: 10px auto 40px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  z-index: 10;
+}
+
+/* ==========================================================================
+   DASHBOARD GENERALE RESPONSIVE (Senza cornice monitor fissa)
+   ========================================================================== */
+.pc-station-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto 10px auto;
+}
+
+.dashboard-hub {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Intestazione Principale Dashboard */
+.dashboard-hero-header {
+  background: rgba(22, 14, 9, 0.82);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 14px;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+
+.dashboard-hero-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dashboard-hero-title h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #fff8eb;
+}
+
+.dash-badge {
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #7dd3fc;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.dashboard-clock-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.88rem;
+  color: #cbd5e1;
+}
+
+.dashboard-clock-box .time-digit {
+  font-family: 'Consolas', monospace;
+  font-weight: 700;
+  color: #38bdf8;
+  background: rgba(15, 23, 42, 0.85);
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  letter-spacing: 1px;
+}
+
+/* Striscia Metriche Rapide (Responsive) */
+.dash-metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.dash-metric-card {
+  background: rgba(26, 17, 12, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.dash-metric-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(212, 175, 55, 0.4);
+}
+
+.dash-metric-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+.dash-metric-icon.blue { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
+.dash-metric-icon.gold { background: rgba(212, 175, 55, 0.15); color: #d4af37; }
+.dash-metric-icon.red { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+.dash-metric-icon.green { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+
+.dash-metric-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.dash-metric-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #a89a8a;
+  letter-spacing: 0.5px;
+}
+
+.dash-metric-val {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-top: 2px;
+}
+
+/* Griglia Principale delle Card Dashboard */
+.dash-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 20px;
+}
+
+.dash-panel-card {
+  background: rgba(22, 14, 9, 0.88);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 14px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.dash-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 12px;
+}
+
+.dash-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff9e6;
+}
+
+.dash-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dash-item-row {
+  background: rgba(35, 24, 18, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #e2d9cc;
+}
+
+.dash-item-row:hover {
+  background: rgba(212, 175, 55, 0.15);
+  border-color: rgba(212, 175, 55, 0.5);
+  transform: translateX(3px);
+  color: #fff;
+}
+
+.dash-item-row.urgent {
+  border-left: 4px solid #ef4444;
+}
+
+.dash-item-row.soon {
+  border-left: 4px solid #f59e0b;
+}
+
+.dash-item-row.ok {
+  border-left: 4px solid #10b981;
+}
+
+/* Modale Impostazioni Sfondi & Backup */
+.settings-tabs-row {
+  display: flex;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+  margin-bottom: 18px;
+  gap: 8px;
+}
+
+.btn-settings-tab {
+  background: transparent;
+  border: none;
+  color: #d1b89d;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-settings-tab:hover {
+  color: #fff;
+}
+
+.btn-settings-tab.active {
+  color: #ffd700;
+  border-bottom-color: #ffd700;
+}
+
+.theme-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.theme-card-choice {
+  background: rgba(0, 0, 0, 0.4);
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  padding: 12px 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.theme-card-choice:hover {
+  border-color: #d4af37;
+  transform: translateY(-2px);
+}
+
+.theme-card-choice.active {
+  border-color: #ffd700;
+  background: rgba(212, 175, 55, 0.15);
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.3);
+}
+
+.theme-preview-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+}
+
+/* ==========================================================================
+   SEZIONE TACCUINI SULLA SCRIVANIA (Physical Planners)
+   ========================================================================== */
+.planners-shelf-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.shelf-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid rgba(212, 175, 55, 0.25);
+  padding-bottom: 12px;
+}
+
+.shelf-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #fdf8eb;
+}
+
+.shelf-title h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.7);
+  letter-spacing: 0.4px;
+}
+
+.shelf-counter {
+  background: rgba(212, 175, 55, 0.2);
+  border: 1px solid #d4af37;
+  color: #f5eedc;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* Filtri categoria taccuino */
+.category-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.planner-search-box, .planner-category-select-wrap { height:36px; display:flex; align-items:center; gap:8px; box-sizing:border-box; border:1px solid rgba(212,175,55,.45); border-radius:18px; background:rgba(30,20,15,.78); color:#e2d9cc; }
+.planner-search-box { width:220px; padding:0 12px; }
+.planner-search-box input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:#fff8eb; font:inherit; font-size:.82rem; }
+.planner-search-box input::placeholder { color:#bfa98e; }
+.planner-category-select-wrap { position:relative; padding:0 30px 0 13px; }
+.planner-category-select { appearance:none; max-width:210px; border:0; outline:0; background:transparent; color:#f5eedc; font:inherit; font-size:.8rem; cursor:pointer; }
+.planner-category-select option { color:#2b2119; background:#fffdf8; }
+.planner-category-select-wrap > i { position:absolute; right:11px; pointer-events:none; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+.btn-filter-pill {
+  background: rgba(30, 20, 15, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2d9cc;
+  padding: 6px 14px;
+  border-radius: 16px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-filter-pill:hover,
+.btn-filter-pill.active {
+  background: #d4af37;
+  border-color: #ffd700;
+  color: #1a0f05;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.35);
+}
+
+/* Griglia Taccuini con prospettiva fisica e pelle texturizzata */
+.planners-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 30px;
+  padding: 10px 4px 30px 4px;
+}
+
+/* Scheda Singolo Taccuino Fisico */
+.notebook-item {
+  position: relative;
+  height: 340px;
+  border-radius: 8px 16px 16px 8px;
+  cursor: pointer;
+  perspective: 1000px;
+  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.35s ease;
+  user-select: none;
+}
+
+.notebook-item:hover {
+  transform: translateY(-12px) rotateZ(-1deg);
+  z-index: 15;
+}
+
+.notebook-cover {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px 16px 16px 8px;
+  padding: 22px 20px 24px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 
+    -6px 0 10px rgba(0, 0, 0, 0.6),
+    8px 14px 28px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.15),
+    inset -3px 0 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Dorso del taccuino rilegato con cucitura */
+.notebook-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 18px;
+  background: rgba(0, 0, 0, 0.28);
+  border-right: 2px dashed rgba(255, 255, 255, 0.18);
+  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.4);
+}
+
+/* Texture pelle / cuoio della copertina */
+.notebook-cover.pattern-leather {
+  background-image: 
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.08) 0%, transparent 60%),
+    repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.04) 0px, rgba(0, 0, 0, 0.04) 2px, transparent 2px, transparent 4px);
+}
+
+.notebook-cover.pattern-linen {
+  background-image: 
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.06) 0px, transparent 2px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.08) 0px, transparent 2px);
+}
+
+.notebook-cover.pattern-vintage {
+  background-image: 
+    radial-gradient(circle at 100% 100%, rgba(0, 0, 0, 0.45) 0%, transparent 70%),
+    radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.15) 0%, transparent 60%);
+}
+
+/* Fregi dorati ed etichetta in rilievo */
+.notebook-header-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 2;
+}
+
+.notebook-category-badge {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 12px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.notebook-icon {
+  font-size: 1.3rem;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+}
+
+/* Titolo impresso a caldo con lamina oro/argento */
+.notebook-title-emboss {
+  margin-top: 18px;
+  z-index: 2;
+}
+
+.notebook-title-emboss h4 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #fff9e6;
+  text-shadow: 
+    0 -1px 0 rgba(0, 0, 0, 0.8),
+    0 1px 2px rgba(255, 255, 255, 0.3),
+    0 2px 6px rgba(0, 0, 0, 0.7);
+  letter-spacing: 0.3px;
+}
+
+.notebook-desc-emboss {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.75);
+  margin-top: 8px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Statistiche del taccuino impresse sul fondo */
+.notebook-footer-stats {
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  padding-top: 12px;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.notebook-stat-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.notebook-stat-item i {
+  font-size: 0.95rem;
+}
+
+/* Nastro segnalibro che pende dal fondo del taccuino */
+.notebook-ribbon {
+  position: absolute;
+  bottom: -18px;
+  right: 28px;
+  width: 14px;
+  height: 28px;
+  background: #dc2626;
+  box-shadow: 2px 4px 6px rgba(0, 0, 0, 0.5);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  z-index: 1;
+  transition: transform 0.3s ease;
+}
+
+.notebook-item:hover .notebook-ribbon {
+  transform: translateY(4px);
+}
+
+/* Pulsanti azioni rapide al passaggio del mouse */
+.notebook-quick-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: all 0.25s ease;
+  z-index: 10;
+}
+
+.notebook-item:hover .notebook-quick-actions {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.btn-quick-act {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.btn-quick-act:hover {
+  background: #d4af37;
+  color: #1a0f05;
+  transform: scale(1.1);
+}
+
+.btn-quick-act.danger:hover {
+  background: #ef4444;
+  color: #fff;
+}
+
+/* Tasto 'Aggiungi Nuovo Taccuino' (Placeholder stile agenda vuota) */
+.notebook-item-add {
+  border: 2px dashed rgba(212, 175, 55, 0.4);
+  border-radius: 8px 16px 16px 8px;
+  background: rgba(30, 20, 15, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #d1b89d;
+  transition: all 0.3s ease;
+}
+
+.notebook-item-add:hover {
+  background: rgba(212, 175, 55, 0.12);
+  border-color: #d4af37;
+  color: #fdf8eb;
+  transform: translateY(-8px);
+}
+
+.notebook-item-add .add-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(212, 175, 55, 0.2);
+  border: 2px solid #d4af37;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  color: #f5eedc;
+}
+
+/* Accessori decorativi della scrivania */
+.desk-accessories {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  margin-top: 10px;
+  padding: 0 40px;
+}
+
+.accessory-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #bfa98e;
+  font-size: 0.85rem;
+}
+
+/* Modali e Finestre di Dialogo (Creazione / Modifica Taccuino) */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.confirm-delete-dialog { max-width: 440px; background: #1e1713; border: 2px solid #d4af37; }
+.confirm-delete-dialog .modal-header { background: rgba(0, 0, 0, 0.3); }
+.confirm-delete-dialog .modal-header h3 { color: #fff9e6; }
+.confirm-delete-dialog .modal-header h3 i { color: #f87171; }
+.confirm-delete-dialog .modal-body { color: #fdf8eb; }
+.confirm-delete-dialog .modal-body p { margin: 0; line-height: 1.5; }
+.confirm-delete-dialog .modal-footer { background: rgba(0, 0, 0, 0.28); }
+.confirm-delete-dialog .modal-footer .btn-danger { appearance: none; background: #b42318; color: #fff; border: 1px solid #f87171; border-radius: 7px; padding: 9px 16px; cursor: pointer; font-family: inherit; font-size: .9rem; font-weight: 700; line-height: 1.2; }
+.confirm-delete-dialog .modal-footer .btn-danger:hover { background: #912018; }
+.confirm-delete-dialog .modal-footer .btn-danger.confirm-action-neutral { appearance: none; background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%); color: #1a0f05; border: 1px solid #ffd700; }
+.confirm-delete-dialog .modal-footer .btn-danger.confirm-action-neutral:hover { background: linear-gradient(135deg, #f3cf55 0%, #c79514 100%); }
+.confirm-delete-dialog .modal-footer .btn-danger:focus-visible,
+.confirm-delete-dialog .modal-footer .btn-secondary:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+.settings-delete-all-button { appearance: none; background: #b42318; color: #fff; border: 1px solid #f87171; border-radius: 7px; padding: 9px 16px; cursor: pointer; font-family: inherit; font-size: .9rem; font-weight: 700; line-height: 1.2; }
+.settings-delete-all-button:hover { background: #912018; }
+.settings-delete-all-button:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-dialog {
+  background: #1e1713;
+  border: 2px solid #d4af37;
+  border-radius: 14px;
+  width: 90%;
+  max-width: 560px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+  color: #fdf8eb;
+  overflow: hidden;
+  transform: scale(0.95);
+  transition: transform 0.25s ease;
+}
+
+.modal-overlay.active .modal-dialog {
+  transform: scale(1);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.modal-header h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff9e6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-modal-close {
+  background: transparent;
+  border: none;
+  color: #d1b89d;
+  font-size: 1.4rem;
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+}
+
+.btn-modal-close:hover {
+  color: #fff;
+}
+
+.modal-body {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #d1b89d;
+}
+
+.form-control {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: #fff;
+  font-size: 0.95rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.form-control:focus {
+  border-color: #d4af37;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+}
+
+.color-palette-picker {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.color-swatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.color-swatch:hover {
+  transform: scale(1.15);
+}
+
+.color-swatch.selected {
+  border-color: #ffd700;
+  transform: scale(1.15);
+  box-shadow: 0 0 10px #ffd700;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #e2e8f0;
+  padding: 8px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%);
+  border: 1px solid #ffd700;
+  color: #1a0f05;
+  font-weight: 700;
+  padding: 8px 22px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  box-shadow: 0 3px 10px rgba(212, 175, 55, 0.4);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #f3cf55 0%, #c79514 100%);
+}
+
+@media (max-width: 900px) {
+  .pc-screen-grid {
+    grid-template-columns: 1fr;
+  }
+  .desk-topbar {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .desk-author-signature { margin-left: 0; align-self: center; }
+}
+
+
+.notebook-favorite{position:absolute;top:10px;right:10px;z-index:3;width:32px;height:32px;border-radius:50%;border:1px solid #d4af3780;background:#21170fe8;color:#f5d477;font-size:21px;cursor:pointer}
+.notebook-favorite:hover,.notebook-favorite[aria-pressed="true"]{background:#d4af37;color:#21170f}
+.notebook-quick-actions{top:48px}
+.notebook-item:focus-within .notebook-quick-actions{opacity:1;transform:none}
+@media(hover:none){.notebook-quick-actions{opacity:1;transform:none}}
+
+/* Intestazione della scrivania leggibile anche con finestre strette. */
+.desk-branding{min-width:0}
+.desk-title h1{letter-spacing:-.035em;line-height:1.15}
+.desk-title p{line-height:1.35}
+@media(max-width:1250px){
+  .desk-topbar{flex-wrap:wrap;gap:12px}
+  .desk-title p{max-width:34ch}
+}
+@media(max-width:700px){
+  .desk-topbar{padding:12px}
+  .desk-view-switcher,.desk-controls{flex-wrap:wrap}
+}

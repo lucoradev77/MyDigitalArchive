@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LikePoliceBoard — Lavagna Investigativa &amp; Mappa Strategica</title>
+  <link rel="stylesheet" href="/static/board/styles.css" />
+  <link rel="stylesheet" href="/static/board/integration.css?v=3" />
+<style>#btnAdminModal,#btnLogout{display:none!important}</style></head>
+<body class="theme-corkboard">
+
+  <!-- AUTH / PIN GATE -->
+  <div id="authGate" class="auth-gate hidden">
+    <div class="auth-card glass-panel">
+      <div class="auth-logo">📌 LikePoliceBoard</div>
+      <p class="auth-sub">Accesso protetto — Dati, immagini e documenti cifrati</p>
+
+      <div class="auth-client-box">
+        <div class="auth-client-title">Identità Rilevata in Rete (LAN / OS)</div>
+        <div id="authClientInfo" class="auth-client-grid"></div>
+        <small class="auth-hint">Se sei un utente autorizzato da ADMIN, l'accesso avviene automaticamente senza PIN.</small>
+      </div>
+
+      <form id="pinLoginForm" class="auth-form">
+        <label for="adminPinInput">Accesso ADMIN (PIN)</label>
+        <div class="pin-row">
+          <input id="adminPinInput" type="password" inputmode="numeric" placeholder="Inserisci PIN ADMIN..." autocomplete="current-password" />
+          <button type="submit" class="btn btn-accent">🔓 Entra</button>
+        </div>
+        <div id="pinError" class="auth-error hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOP HUD BAR -->
+  <header id="topbar" class="glass-panel">
+    <div class="topbar-left">
+      <nav class="archive-board-nav" aria-label="Navigazione archivio">
+        <button class="btn" data-archive-view="room">← Home</button>
+        <button class="btn" data-archive-view="destra">Relax</button>
+      </nav>
+      <div class="brand" title="LikePoliceBoard">
+        <span class="brand-icon">📌</span>
+        <span class="brand-name">Lavagna</span>
+      </div>
+
+      <div class="board-switcher">
+        <button id="btnCasesModal" class="btn btn-accent" title="Apri Gestione Casi (elenco, filtri, permessi)">📁 Gestione Casi</button>
+      </div>
+
+      <div class="board-name-controls">
+        <input id="boardTitleInput" type="text" class="board-title-input" value="Nuovo Caso" title="Rinomina caso corrente" aria-label="Nome del caso" />
+        <button id="btnSaveBoard" class="btn btn-primary-soft" type="button">Salva</button>
+      </div>
+      <span id="readOnlyBadge" class="readonly-badge hidden" title="Puoi solo visualizzare questo caso">👁️ Solo Lettura</span>
+      <span id="saveIndicator" class="save-indicator">Salvato</span>
+    </div>
+
+    <div class="topbar-center">
+      <div class="tool-group" role="group" aria-label="Strumenti">
+        <button class="tool-btn active" data-tool="select" title="Seleziona &amp; Sposta (V)">
+          <span>🖱️</span><small>Seleziona</small>
+        </button>
+        <button class="tool-btn" data-tool="pan" title="Sposta Lavagna (H o Spazio+Trascina)">
+          <span>✋</span><small>Mano</small>
+        </button>
+        <button class="tool-btn" data-tool="connect" title="Collega con Filo (C)">
+          <span>🧶</span><small>Filo</small>
+        </button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="thread-controls" title="Colore e stile del filo">
+        <div class="color-dots" id="defaultEdgeColors">
+          <button class="color-dot active" data-color="#e63946" style="--c:#e63946" title="Rosso (Conflitto / Causa Critica)"></button>
+          <button class="color-dot" data-color="#3a86ff" style="--c:#3a86ff" title="Blu (Correlazione / Info)"></button>
+          <button class="color-dot" data-color="#2ec4b6" style="--c:#2ec4b6" title="Verde (Soluzione / Confermato)"></button>
+          <button class="color-dot" data-color="#ffbe0b" style="--c:#ffbe0b" title="Giallo (Ipotesi / Da verificare)"></button>
+          <button class="color-dot" data-color="#9b5de5" style="--c:#9b5de5" title="Viola (Sequenza / Procedura)"></button>
+          <button class="color-dot" data-color="#e5e7eb" style="--c:#e5e7eb" title="Bianco (Neutro)"></button>
+        </div>
+        <select id="defaultEdgeCurve" class="compact-select" title="Stile geometria filo">
+          <option value="catenary">Filo Morbido</option>
+          <option value="straight">Linea Tesa</option>
+          <option value="bezier">Curva Schema</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button id="btnUndo" class="btn btn-icon" title="Annulla (Ctrl+Z)">↩️</button>
+      <button id="btnRedo" class="btn btn-icon" title="Ripeti (Ctrl+Y)">↪️</button>
+      <div class="divider"></div>
+      <button id="btnDocsModal" class="btn btn-ghost" title="Documenti associati al caso">📎 Documenti</button>
+      <button id="btnFocusToggle" class="btn btn-ghost" title="Isola i collegamenti del nodo selezionato (F)">🎯 Focus</button>
+      <button id="btnSearch" class="btn btn-ghost" title="Cerca nella lavagna (Ctrl+F)">🔎 Cerca</button>
+      <button id="btnFitAll" class="btn btn-primary-soft" title="Visione Globale: inquadra tutto (0)">🌐 Globale</button>
+      <div class="divider"></div>
+      <select id="themeSelect" class="compact-select" title="Tema della lavagna">
+        <option value="corkboard">🪵 Sughero</option>
+        <option value="midnight">🌌 Notte</option>
+        <option value="studio">📐 Studio</option>
+      </select>
+      <div class="dropdown-wrap">
+        <button id="btnExportMenu" class="btn btn-ghost" title="Esporta / Importa">💾</button>
+        <div id="exportDropdown" class="dropdown-menu hidden">
+          <button id="btnExportDocx">📝 Esporta Dossier Word (.docx)</button>
+          <button id="btnExportSvg">📐 Esporta Mappa SVG (Vettoriale)</button>
+          <button id="btnExportPng">🖼️ Esporta Immagine PNG</button>
+          <button id="btnExportJson">📄 Esporta Backup JSON</button>
+          <button id="btnImportJson">📥 Importa JSON</button>
+          <input id="importJsonInput" type="file" accept=".json" hidden />
+        </div>
+      </div>
+      <button id="btnAdminModal" class="btn btn-ghost hidden" title="Gestione Utenti LAN &amp; PIN ADMIN">🛡️ Utenti</button>
+      <span id="userPill" class="user-pill" title="Utente connesso"></span>
+      <button id="btnLogout" class="btn btn-icon" title="Blocca / Esci">🔒</button>
+      <button id="btnHelp" class="btn btn-icon" title="Guida &amp; Scorciatoie (?)">❓</button>
+    </div>
+  </header>
+
+  <!-- LEFT PALETTE DOCK -->
+  <aside id="palette" class="glass-panel">
+    <div class="palette-title">Aggiungi</div>
+    <button class="palette-item" data-add="photo" title="Aggiungi Foto o Immagine (puoi anche trascinare file o Ctrl+V)">
+      <span class="pi-icon">📸</span><span class="pi-label">Foto / Scena</span>
+    </button>
+    <button class="palette-item" data-add="note" title="Aggiungi Post-it / Nota rapida">
+      <span class="pi-icon">📝</span><span class="pi-label">Nota Post-it</span>
+    </button>
+    <button class="palette-item" data-add="core" title="Nodo Centrale per espandere un'idea">
+      <span class="pi-icon">🎯</span><span class="pi-label">Idea Centrale</span>
+    </button>
+    <div class="palette-sep"></div>
+    <button class="palette-item" data-add="person" title="Soggetto, Persona o Attore">
+      <span class="pi-icon">👤</span><span class="pi-label">Soggetto</span>
+    </button>
+    <button class="palette-item" data-add="evidence" title="Evidenza, Fatto o Indizio">
+      <span class="pi-icon">🔍</span><span class="pi-label">Evidenza</span>
+    </button>
+    <button class="palette-item" data-add="cause" title="Causa, Problema o Ostacolo">
+      <span class="pi-icon">⚠️</span><span class="pi-label">Causa / Problema</span>
+    </button>
+    <button class="palette-item" data-add="solution" title="Soluzione, Approccio o Azione">
+      <span class="pi-icon">✅</span><span class="pi-label">Soluzione</span>
+    </button>
+    <div class="palette-sep"></div>
+    <button class="palette-item" data-add="location" title="Luogo / Posizione su Mappa Open">
+      <span class="pi-icon">📍</span><span class="pi-label">Luogo / Mappa</span>
+    </button>
+    <button class="palette-item" data-add="resource" title="Risorsa, Mezzo, Budget o Competenza">
+      <span class="pi-icon">🧰</span><span class="pi-label">Risorsa</span>
+    </button>
+    <button class="palette-item" data-add="device" title="PC, Server o Dispositivo Informatico">
+      <span class="pi-icon">💻</span><span class="pi-label">PC / Server</span>
+    </button>
+    <button class="palette-item" data-add="phone" title="Telefono, SIM o Contatto">
+      <span class="pi-icon">📱</span><span class="pi-label">Telefono</span>
+    </button>
+    <button class="palette-item" data-add="network" title="Internet, Dominio, Account o Rete">
+      <span class="pi-icon">🌐</span><span class="pi-label">Internet / Rete</span>
+    </button>
+    <div class="palette-sep"></div>
+    <button class="palette-item" data-add="zone" title="Zona o Riquadro per raggruppare elementi">
+      <span class="pi-icon">⬛</span><span class="pi-label">Zona / Gruppo</span>
+    </button>
+    <button id="btnSymbolPicker" class="palette-item" title="Inserisci Simbolo o Segnale">
+      <span class="pi-icon">⭐</span><span class="pi-label">Simboli</span>
+    </button>
+  </aside>
+
+  <!-- SYMBOL PICKER POPOVER -->
+  <div id="symbolPopover" class="glass-panel hidden">
+    <div class="popover-header">
+      <span>Scegli un Simbolo</span>
+      <button id="btnCloseSymbolPopover" class="btn-close-sm">✕</button>
+    </div>
+    <div class="symbol-grid" id="symbolGrid"></div>
+  </div>
+
+  <!-- MAIN INFINITE CANVAS VIEWPORT -->
+  <main id="viewport">
+    <div id="world">
+      <div id="zonesLayer"></div>
+      <svg id="edgesLayer" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#e63946" />
+          </marker>
+          <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#3a86ff" />
+          </marker>
+          <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2ec4b6" />
+          </marker>
+          <marker id="arrow-yellow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#ffbe0b" />
+          </marker>
+          <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#9b5de5" />
+          </marker>
+          <marker id="arrow-white" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#e5e7eb" />
+          </marker>
+        </defs>
+      </svg>
+      <div id="nodesLayer"></div>
+    </div>
+    <div id="marqueeBox" class="hidden"></div>
+
+    <!-- DROPZONE OVERLAY -->
+    <div id="dropOverlay" class="hidden">
+      <div class="drop-message">📸 Rilascia qui le immagini per aggiungerle alla lavagna</div>
+    </div>
+  </main>
+
+  <!-- RIGHT INSPECTOR PANEL -->
+  <aside id="inspector" class="glass-panel hidden">
+    <div class="inspector-header">
+      <span id="inspectorTitle">Proprietà</span>
+      <button id="btnCloseInspector" class="btn-close-sm" title="Chiudi pannello">✕</button>
+    </div>
+    <div id="inspectorContent" class="inspector-body"></div>
+  </aside>
+
+  <!-- BOTTOM LEFT ZOOM HUD -->
+  <div id="zoomHud" class="glass-panel">
+    <button id="btnZoomOut" title="Riduci zoom (-)">−</button>
+    <span id="zoomLabel" title="Clicca per reimpostare 100%">100%</span>
+    <button id="btnZoomIn" title="Aumenta zoom (+)">+</button>
+    <button id="btnZoomFit" title="Inquadra tutto (0)">⊡</button>
+    <span class="hud-divider" aria-hidden="true"></span>
+    <div id="panControls" role="group" aria-label="Sposta la vista">
+      <button type="button" data-pan="up" aria-label="Sposta in alto" title="Sposta in alto">▲</button>
+      <button type="button" data-pan="left" aria-label="Sposta a sinistra" title="Sposta a sinistra">◀</button>
+      <button type="button" data-pan="down" aria-label="Sposta in basso" title="Sposta in basso">▼</button>
+      <button type="button" data-pan="right" aria-label="Sposta a destra" title="Sposta a destra">▶</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM RIGHT MINIMAP -->
+  <div id="minimapWrap" class="glass-panel" title="Mappa globale: clicca o trascina per navigare">
+    <canvas id="minimapCanvas" width="200" height="130"></canvas>
+    <div class="minimap-label">MAPPA GLOBALE</div>
+  </div>
+
+  <!-- HIDDEN FILE INPUT FOR IMAGES -->
+  <input id="imageFileInput" type="file" accept="image/*" multiple hidden />
+
+  <!-- MODAL: LIGHTBOX / DETTAGLIO SCHEDA -->
+  <div id="lightboxModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-lightbox">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <span id="lbBadge" class="node-badge"></span>
+          <h2 id="lbTitle">Titolo</h2>
+          <span id="lbStamp" class="stamp-pill hidden"></span>
+        </div>
+        <div class="modal-actions">
+          <a id="lbMapLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary-soft hidden">🗺️ Apri Mappa Open</a>
+          <a id="lbExtLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary-soft hidden">🔗 Apri Link</a>
+          <button id="btnCloseLightbox" class="btn btn-icon">✕</button>
+        </div>
+      </div>
+      <div class="lightbox-body">
+        <div id="lbMediaPane" class="lightbox-media hidden">
+          <img id="lbImage" src="" alt="Immagine ingrandita" />
+        </div>
+        <div id="lbMapPane" class="lightbox-map hidden">
+          <iframe id="lbMapFrame" title="Mappa OpenStreetMap" loading="lazy"></iframe>
+        </div>
+        <div class="lightbox-info">
+          <div class="lb-section">
+            <label>Descrizione &amp; Note</label>
+            <div id="lbText" class="lb-text"></div>
+          </div>
+          <div class="lb-section" id="lbTagsWrap">
+            <label>Tag</label>
+            <div id="lbTags" class="lb-tags"></div>
+          </div>
+          <div class="lb-section">
+            <label>Collegamenti (<span id="lbConnCount">0</span>)</label>
+            <div id="lbConnections" class="lb-connections"></div>
+          </div>
+        </div>
+      </div>
+      <div class="help-footer" style="padding:12px 18px;border-top:1px solid rgba(255,255,255,0.1);text-align:center;font-size:12.5px;color:#94a3b8;">
+        Ideato da <strong style="color:#e2e8f0;">Luca Corallo</strong> - 2026
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GESTIONE CASI (SQLITE) -->
+  <div id="casesModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-cases">
+      <div class="modal-header">
+        <h2>📁 Gestione Casi &amp; Procedure</h2>
+        <div class="modal-actions">
+          <button id="btnShowNewCaseForm" class="btn btn-accent hidden">+ Nuovo Caso</button>
+          <button id="btnCloseCasesModal" class="btn btn-icon">✕</button>
+        </div>
+      </div>
+
+      <div class="cases-toolbar">
+        <input id="casesSearchInput" type="text" placeholder="Cerca per codice, titolo o descrizione..." />
+        <div class="filter-pills">
+          <button class="filter-pill active" data-status="all">Tutti</button>
+          <button class="filter-pill" data-status="open">🟢 Aperti</button>
+          <button class="filter-pill" data-status="closed">🔒 Chiusi</button>
+        </div>
+        <label class="urgent-filter-toggle">
+          <input id="casesUrgentOnly" type="checkbox" /> 🔥 Solo Urgenti
+        </label>
+      </div>
+
+      <div class="cases-layout">
+        <div id="casesListPane" class="cases-list-pane"></div>
+        <div id="caseDetailPane" class="case-detail-pane hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DOCUMENTI DEL CASO -->
+  <div id="docsModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-docs">
+      <div class="modal-header">
+        <h2>📎 Documenti Associati al Caso</h2>
+        <button id="btnCloseDocsModal" class="btn btn-icon">✕</button>
+      </div>
+      <div class="docs-body">
+        <div id="docsUploadBar" class="docs-upload-bar">
+          <input id="docFileInput" type="file" multiple hidden />
+          <button id="btnUploadDoc" class="btn btn-accent">📤 Carica Documento (PDF, Word, Excel, Immagini, ZIP...)</button>
+          <small style="color:#94a3b8;">I file vengono cifrati automaticamente nel vault locale.</small>
+        </div>
+        <div id="docsList" class="docs-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN UTENTI & PIN -->
+  <div id="adminModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-admin">
+      <div class="modal-header">
+        <h2>🛡️ Sicurezza, Utenti LAN &amp; PIN ADMIN</h2>
+        <button id="btnCloseAdminModal" class="btn btn-icon">✕</button>
+      </div>
+      <div class="admin-body">
+        <div class="admin-section">
+          <h3>🔑 Cambia PIN ADMIN</h3>
+          <div class="pin-change-row">
+            <input id="newAdminPinInput" type="password" placeholder="Nuovo PIN (min. 4 caratteri)" />
+            <button id="btnSaveNewPin" class="btn btn-primary-soft">Salva Nuovo PIN</button>
+            <span id="pinSaveStatus" class="save-indicator hidden"></span>
+          </div>
+          <small id="defaultPinWarning" class="auth-warning hidden">⚠️ Stai usando il PIN predefinito (1234). Ti consigliamo di cambiarlo subito!</small>
+        </div>
+
+        <div class="admin-section">
+          <h3>👥 Utenti LAN Autorizzati (Accesso senza PIN)</h3>
+          <p class="admin-desc">Gli utenti autorizzati vengono riconosciuti automaticamente in rete locale tramite IP, Nome Macchina (Windows/Linux), MAC o Utente OS.</p>
+          <form id="addUserForm" class="add-user-grid">
+            <input id="usrName" type="text" placeholder="Nome (es. Ispettore Rossi)" required />
+            <input id="usrIp" type="text" placeholder="IP (es. 192.168.1.45)" />
+            <input id="usrHost" type="text" placeholder="Nome Macchina (es. PC-ROSSI)" />
+            <input id="usrMac" type="text" placeholder="MAC (es. aa:bb:cc:dd:ee:ff)" />
+            <input id="usrOs" type="text" placeholder="Utente OS (opzionale)" />
+            <button type="submit" class="btn btn-accent">+ Autorizza</button>
+          </form>
+          <div id="usersList" class="users-list"></div>
+        </div>
+      </div>
+      <div class="help-footer" style="padding:12px 18px;border-top:1px solid rgba(255,255,255,0.1);text-align:center;font-size:12.5px;color:#94a3b8;">
+        Ideato da <strong style="color:#e2e8f0;">Luca Corallo</strong> - 2026
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CERCA NELLA LAVAGNA E SU TUTTI I CASI -->
+  <div id="searchModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-search">
+      <div class="modal-header">
+        <input id="searchInput" type="text" placeholder="Cerca persone, indizi, luoghi, dispositivi, tag o casi..." autofocus />
+        <button id="btnCloseSearchModal" class="btn btn-icon">✕</button>
+      </div>
+      <div class="search-scope-bar">
+        <button class="filter-pill active" data-search-scope="current">📌 Caso Corrente</button>
+        <button class="filter-pill" data-search-scope="all">🌐 Su Tutti i Casi</button>
+      </div>
+      <div id="searchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: GUIDA RAPIDA -->
+  <div id="helpModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-help">
+      <div class="modal-header">
+        <h2>Guida Rapida &amp; Scorciatoie</h2>
+        <button id="btnCloseHelpModal" class="btn btn-icon">✕</button>
+      </div>
+      <div class="help-body">
+        <div class="help-col">
+          <h3>🎯 Metodo &amp; Flusso</h3>
+          <ul>
+            <li><strong>Gestione Casi</strong>: organizza casi aperti/chiusi, urgenze, permessi utenti e documenti cifrati.</li>
+            <li><strong>Visione Globale (<code>0</code>)</strong>: allarga la visuale per osservare l'intero scenario.</li>
+            <li><strong>Fili Colorati (<code>C</code> o trascina dai pallini)</strong>: collega cause, indizi, persone o idee.</li>
+            <li><strong>Modalità Focus (<code>F</code>)</strong>: isola un nodo e i suoi collegamenti diretti.</li>
+            <li><strong>Ingrandisci (doppio click o 🔍)</strong>: apre la scheda in modale con immagine e collegamenti.</li>
+          </ul>
+        </div>
+        <div class="help-col">
+          <h3>⌨️ Scorciatoie</h3>
+          <ul>
+            <li><code>V</code> — Seleziona &amp; Sposta</li>
+            <li><code>H</code> o <code>Spazio + Trascina</code> — Sposta la lavagna</li>
+            <li><code>C</code> — Strumento Filo</li>
+            <li><code>Rotellina</code> — Zoom sul cursore</li>
+            <li><code>0</code> — Inquadra tutta la lavagna</li>
+            <li><code>F</code> — Focus sul nodo</li>
+            <li><code>Ctrl + F</code> — Cerca nella lavagna</li>
+            <li><code>Ctrl + Z</code> / <code>Ctrl + Y</code> — Annulla / Ripeti</li>
+          </ul>
+        </div>
+      </div>
+      <div class="help-footer" style="padding:12px 18px;border-top:1px solid rgba(255,255,255,0.1);text-align:center;font-size:12.5px;color:#94a3b8;">
+        Ideato da <strong style="color:#e2e8f0;">Luca Corallo</strong> - 2026
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/board/templates.js"></script>
+  <script src="/static/board/app.js?v=4"></script>
+  <script src="/static/board/integration.js?v=3"></script>
+</body>
+</html>

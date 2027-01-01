@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Digital Archive | Home</title>
+
+  <!-- Google Fonts: Inter per UI, e font calligrafici realistici per la scrittura a mano -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600;700&family=Kalam:wght@400;700&family=Lora:ital,wght@0,500;0,700;1,400&family=Patrick+Hand&family=Special+Elite&display=swap" rel="stylesheet">
+
+  <!-- Phosphor Icons per icone eleganti -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <!-- Fogli di Stile -->
+  <link rel="stylesheet" href="/static/choices/css/desk.css">
+  <link rel="stylesheet" href="/static/choices/css/planner.css?v=3">
+  <link rel="stylesheet" href="/static/choices/css/markdown.css?v=3">
+<style>.archive-return{color:#f4d69b;text-decoration:none;border:1px solid #b78b49;border-radius:8px;padding:8px 12px;white-space:nowrap} .archive-return:hover{background:#ffffff18} #tab-btn-mocks,#settings-panel-mocks,#settings-panel-backup input,#settings-panel-backup h4:has(+ p + input){display:none!important}</style>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       VISTA 1: LA SCRIVANIA CON PC & I TACCUINI COLORATI
+       ========================================================================== -->
+  <div class="desk-surface">
+    <!-- Barra Superiore della Scrivania -->
+    <header class="desk-topbar">
+      <a href="/" class="archive-return">← Home</a>
+      <div class="desk-branding">
+        <div class="desk-logo-icon">
+          <i class="ph ph-notebook"></i>
+        </div>
+        <div class="desk-title">
+          <h1>My Digital Archive</h1>
+          <p>La tua postazione con taccuini dedicati, diario e gestione casa</p>
+        </div>
+      </div>
+
+      <!-- Selettore Univoco: I tuoi taccuini & Agende vs Dashboard -->
+      <div class="desk-view-switcher">
+        <button type="button" class="btn-desk-switch active" id="btn-switch-planners" onclick="DeskView.switchMainView('planners')" title="Visualizza i tuoi taccuini ed agende">
+          <i class="ph ph-books"></i> <span>I tuoi taccuini & Agende</span>
+        </button>
+        <button type="button" class="btn-desk-switch" id="btn-switch-dashboard" onclick="DeskView.switchMainView('dashboard')" title="Visualizza il monitor con la Dashboard">
+          <i class="ph ph-desktop"></i> <span>Dashboard</span>
+        </button>
+      </div>
+
+      <div class="desk-controls">
+        <button type="button" class="btn-desk-action btn-sound-toggle" onclick="App.toggleAudio()" title="Attiva o disattiva gli effetti sonori">
+          <i class="ph ph-speaker-high"></i>
+        </button>
+        <button type="button" class="btn-desk-action" id="btn-settings-toggle" onclick="App.openSettingsModal()" title="Impostazioni scrivania, sfondi e backup">
+          <i class="ph ph-gear"></i> <span>Impostazioni</span>
+        </button>
+        <button type="button" class="btn-desk-action btn-desk-primary" onclick="DeskView.openCreateModal()">
+          <i class="ph ph-plus-circle"></i> <span>Nuovo Taccuino</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Contenuto Centrale: Dashboard Responsive + Ripiano Taccuini -->
+    <main class="desk-main">
+      
+      <!-- SEZIONE DASHBOARD RESPONSIVE -->
+      <section class="pc-station-container" id="pc-station-container">
+        <div class="dashboard-hub">
+          <!-- Intestazione Dashboard -->
+          <div class="dashboard-hero-header">
+            <div class="dashboard-hero-title">
+              <span class="dash-badge">Panoramica</span>
+              <h2>Dashboard di Gestione</h2>
+            </div>
+            <div class="dashboard-clock-box">
+              <span id="pc-screen-date">Caricamento data...</span>
+              <span class="time-digit" id="pc-screen-time">--:--:--</span>
+            </div>
+          </div>
+
+          <!-- Striscia Metriche Rapide -->
+          <div class="dash-metrics-strip">
+            <div class="dash-metric-card">
+              <div class="dash-metric-icon gold"><i class="ph ph-books"></i></div>
+              <div class="dash-metric-info">
+                <span class="dash-metric-label">Taccuini Attivi</span>
+                <span class="dash-metric-val" id="dash-metric-planners">0</span>
+              </div>
+            </div>
+            <div class="dash-metric-card">
+              <div class="dash-metric-icon blue"><i class="ph ph-file-text"></i></div>
+              <div class="dash-metric-info">
+                <span class="dash-metric-label">Pagine & Note</span>
+                <span class="dash-metric-val" id="dash-metric-pages">0</span>
+              </div>
+            </div>
+            <div class="dash-metric-card">
+              <div class="dash-metric-icon red"><i class="ph ph-calendar-x"></i></div>
+              <div class="dash-metric-info">
+                <span class="dash-metric-label">Scadenze Fisc.</span>
+                <span class="dash-metric-val" id="dash-metric-deadlines">0</span>
+              </div>
+            </div>
+            <div class="dash-metric-card">
+              <div class="dash-metric-icon green"><i class="ph ph-wrench"></i></div>
+              <div class="dash-metric-info">
+                <span class="dash-metric-label">Manutenzioni</span>
+                <span class="dash-metric-val" id="dash-metric-maint">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Griglia Principale Cards Dashboard (Responsive) -->
+          <div class="dash-cards-grid">
+            <!-- Card 1: Scadenze Fiscali -->
+            <div class="dash-panel-card">
+              <div class="dash-panel-header">
+                <div class="dash-panel-title">
+                  <i class="ph ph-calendar-x" style="color:#ef4444;"></i>
+                  <span>Scadenze & Tributi Imminenti</span>
+                </div>
+                <span style="font-size:0.75rem; color:#d1b89d;">Tocca per aprire</span>
+              </div>
+              <div class="dash-items-list" id="pc-widget-deadlines">
+                <!-- Generato da desk.js -->
+              </div>
+            </div>
+
+            <!-- Card 2: Manutenzioni Casa -->
+            <div class="dash-panel-card">
+              <div class="dash-panel-header">
+                <div class="dash-panel-title">
+                  <i class="ph ph-wrench" style="color:#f59e0b;"></i>
+                  <span>Manutenzioni & Impianti Casa</span>
+                </div>
+                <span style="font-size:0.75rem; color:#d1b89d;">Tocca per aprire</span>
+              </div>
+              <div class="dash-items-list" id="pc-widget-maintenance">
+                <!-- Generato da desk.js -->
+              </div>
+            </div>
+
+            <!-- Card 3: Pagine Recenti -->
+            <div class="dash-panel-card">
+              <div class="dash-panel-header">
+                <div class="dash-panel-title">
+                  <i class="ph ph-article" style="color:#38bdf8;"></i>
+                  <span>Ultime Pagine Consultate</span>
+                </div>
+                <span style="font-size:0.75rem; color:#d1b89d;">Tocca per visualizzare</span>
+              </div>
+              <div class="dash-items-list" id="pc-widget-pages">
+                <!-- Generato da desk.js -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- RIPIANO TACCUINI COLORATI SULLA SCRIVANIA -->
+      <section class="planners-shelf-section" id="planners-shelf-section">
+        <div class="shelf-header">
+          <div class="shelf-title">
+            <i class="ph ph-books" style="font-size: 1.5rem; color: #d4af37;"></i>
+            <h3>I tuoi taccuini & Agende</h3>
+            <span class="shelf-counter" id="shelf-planners-count">0 taccuini</span>
+          </div>
+
+          <!-- Ricerca e filtro categorie taccuini -->
+          <div class="category-filter-bar" id="category-filter-bar">
+            <!-- Generato dinamicamente da desk.js -->
+          </div>
+        </div>
+
+        <!-- Griglia 3D dei Taccuini Fisici -->
+        <div class="planners-grid" id="planners-grid">
+          <!-- Popolato dinamicamente da desk.js -->
+        </div>
+      </section>
+
+      <!-- Accessori Decorativi Scrivania -->
+      <!--<div class="desk-accessories">
+        <div class="accessory-item">
+          <i class="ph ph-coffee" style="font-size: 1.4rem; color: #d4af37;"></i>
+          <span>Tazza di Caffè sul sottobicchiere</span>
+        </div>
+        <div class="accessory-item">
+          <i class="ph ph-pen-nib" style="font-size: 1.4rem; color: #d4af37;"></i>
+          <span>Portapenne in cuoio con stilografica</span>
+        </div>
+        <div class="accessory-item">
+          <i class="ph ph-lamp" style="font-size: 1.4rem; color: #d4af37;"></i>
+          <span>Lampada da scrivania in ottone</span>
+        </div>
+      </div>-->
+
+    </main>
+  </div>
+
+  <!-- ==========================================================================
+       VISTA 2: IL TACCUINO APERTO (PLANNER & SEZIONI AD ANELLI)
+       ========================================================================== -->
+  <div class="planner-view-wrapper" id="planner-view-wrapper">
+    <!-- Barra Superiore Agenda -->
+    <header class="planner-navbar">
+      <div class="planner-nav-left">
+        <button type="button" class="btn-back-desk" onclick="PlannerView.close()">
+          <i class="ph ph-arrow-left"></i> <span>Torna alla Scrivania</span>
+        </button>
+
+        <div class="planner-identity">
+          <div class="planner-color-circle" id="open-planner-color-circle"></div>
+          <span class="planner-title-text" id="open-planner-title">Titolo Agenda</span>
+          <span class="planner-cat-pill" id="open-planner-cat">Categoria</span>
+        </div>
+      </div>
+
+      <div class="planner-nav-right">
+        <!-- Selettore Texture Carta -->
+        <div style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:#d1b89d;">
+          <span>Carta:</span>
+          <button type="button" class="btn-desk-action" style="padding:4px 8px;" onclick="PlannerView.setPaperTexture('ruled')" title="Righe">Righe</button>
+          <button type="button" class="btn-desk-action" style="padding:4px 8px;" onclick="PlannerView.setPaperTexture('grid')" title="Quadretti">Quadretti</button>
+          <button type="button" class="btn-desk-action" style="padding:4px 8px;" onclick="PlannerView.setPaperTexture('dotted')" title="Puntinata">Puntini</button>
+          <button type="button" class="btn-desk-action" style="padding:4px 8px;" onclick="PlannerView.setPaperTexture('blank')" title="Pagina Bianca">Bianca</button>
+        </div>
+
+        <button type="button" class="btn-desk-action btn-sound-toggle" onclick="App.toggleAudio()" title="Audio on/off">
+          <i class="ph ph-speaker-high"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Palcoscenico Raccoglitore Aperto -->
+    <div class="planner-stage">
+      <div class="planner-binder-frame">
+        
+        <!-- Anelli Centrali Metallici -->
+        <div class="binder-spine-rings">
+          <div class="binder-ring"></div>
+          <div class="binder-ring"></div>
+          <div class="binder-ring"></div>
+          <div class="binder-ring"></div>
+          <div class="binder-ring"></div>
+          <div class="binder-ring"></div>
+        </div>
+
+        <!-- Linguette Divisorie Laterali (Tabs Destra) -->
+        <nav class="planner-tabs-rail">
+          <div class="tab-divider-item tab-notes active" data-tab="notes" onclick="PlannerView.switchTab('notes')">
+            <i class="ph ph-book-open"></i>
+            <span>Pagine & Diario</span>
+          </div>
+          <div class="tab-divider-item tab-maintenance" data-tab="maintenance" onclick="PlannerView.switchTab('maintenance')">
+            <i class="ph ph-wrench"></i>
+            <span>Manutenzioni</span>
+          </div>
+          <div class="tab-divider-item tab-chores" data-tab="chores" onclick="PlannerView.switchTab('chores')">
+            <i class="ph ph-broom"></i>
+            <span>Istruzioni</span>
+          </div>
+          <div class="tab-divider-item tab-deadlines" data-tab="deadlines" onclick="PlannerView.switchTab('deadlines')">
+            <i class="ph ph-calendar-check"></i>
+            <span>Scadenziario</span>
+          </div>
+          <div class="tab-divider-item tab-attachments" data-tab="attachments" onclick="PlannerView.switchTab('attachments')">
+            <i class="ph ph-paperclip"></i>
+            <span>Archivio File</span>
+          </div>
+        </nav>
+
+        <!-- Area Carta e Pagine Interne -->
+        <div class="planner-paper-spread texture-ruled" id="planner-paper-spread">
+          
+          <!-- COLONNA SINISTRA: INDICE DELLE PAGINE (solo per sezione Diario) -->
+          <aside class="spread-sidebar" id="planner-spread-sidebar">
+            <div class="sidebar-header">
+              <div class="sidebar-title">
+                <i class="ph ph-list-dashes"></i>
+                <span>Indice Pagine</span>
+              </div>
+              <button type="button" class="btn-new-page" onclick="EditorView.createNewPage()">
+                <i class="ph ph-plus"></i> Nuova
+              </button>
+            </div>
+
+            <!-- Ricerca Pagine -->
+            <div class="page-search-box">
+              <i class="ph ph-magnifying-glass"></i>
+              <input type="text" id="page-search-input" placeholder="Cerca nel titolo o testo..." />
+            </div>
+
+            <!-- Ordinamento Pagine -->
+            <div class="page-filters-row">
+              <span>Ordina per data:</span>
+              <select class="page-sort-select" id="page-sort-select">
+                <option value="date_desc">Più recenti</option>
+                <option value="date_asc">Meno recenti</option>
+                <option value="title_asc">Per Titolo</option>
+              </select>
+            </div>
+
+            <!-- Elenco Scrollabile Pagine -->
+            <div class="pages-list-container" id="pages-list-container">
+              <!-- Popolato dinamicamente da editor.js -->
+            </div>
+          </aside>
+
+          <!-- COLONNA DESTRA: CONTENUTO OPERATIVO A SEZIONI -->
+          <main class="spread-content-main">
+            
+            <!-- SEZIONE 1: PAGINE & NOTE (Markdown, Scrittura a Mano, Codice Bash/Python) -->
+            <section class="planner-section-panel active" id="section-notes">
+              <div class="note-page-view mode-reading" id="note-page-view">
+                
+                <!-- 1. BARRA MODALITÀ LETTURA (Default: Pagina pulita con tasto Modifica) -->
+                <div class="page-reading-header" id="page-reading-header">
+                  <div class="page-reading-title-area">
+                    <h1 class="page-reading-title" id="reading-page-title">Titolo Pagina</h1>
+                    <div class="page-reading-meta">
+                      <span class="badge-date"><i class="ph ph-calendar"></i> <span id="reading-page-date">2026-11-07</span></span>
+                      <span id="reading-page-tags"></span>
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <button type="button" class="btn-primary page-icon-action" id="btn-enter-edit" onclick="EditorView.enterEditMode()" title="Modifica pagina" aria-label="Modifica pagina">
+                      <i class="ph ph-pencil-simple"></i> Modifica
+                    </button>
+                    <button type="button" class="btn-secondary page-icon-action export-pdf-action" onclick="EditorView.printCurrentPage()" title="Stampa o salva come PDF" aria-label="Stampa o salva come PDF"><i class="ph ph-printer"></i><span>PDF</span></button>
+                    <button type="button" class="btn-secondary page-icon-action export-word-action" onclick="EditorView.exportCurrentPageToWord()" title="Esporta in Word" aria-label="Esporta in Word"><i class="ph ph-file-doc"></i><span>Word</span></button>
+                    <button type="button" class="btn-quick-act danger" onclick="EditorView.deleteCurrentPage()" title="Elimina questa pagina">
+                      <i class="ph ph-trash"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 2. BARRA MODALITÀ MODIFICA (Mostrata solo quando si clicca 'Modifica Pagina') -->
+                <div class="page-editing-header" id="page-editing-header">
+                  <div style="flex:1;">
+                    <input type="text" class="page-title-input" id="page-input-title" placeholder="Titolo della pagina..." />
+                    <div class="page-meta-row" style="margin-top:6px;">
+                      <input type="date" class="page-date-input" id="page-input-date" />
+                      <input type="text" class="page-date-input" id="page-input-tags" placeholder="Tag separati da virgola (es. #cucina, #caldaia)" style="flex:1;" />
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <button type="button" class="btn-secondary" id="btn-editor-fullscreen" onclick="EditorView.toggleEditorFullscreen()" title="Espandi editor e anteprima">
+                      <i class="ph ph-arrows-out"></i>
+                    </button>
+                    <button type="button" class="btn-primary" id="btn-save-page" onclick="EditorView.saveCurrentPage()">
+                      <i class="ph ph-floppy-disk"></i> Salva Pagina
+                    </button>
+                    <button type="button" class="btn-secondary" onclick="EditorView.cancelEditMode()" title="Annulla modifiche e torna alla lettura">
+                      <i class="ph ph-eye"></i> Visualizza
+                    </button>
+                    <button type="button" class="btn-quick-act danger" onclick="EditorView.deleteCurrentPage()" title="Elimina questa pagina">
+                      <i class="ph ph-trash"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Barra Personalizzazione Stile Scrittura a Mano & Inchiostro -->
+                <div class="font-customizer-bar">
+                  <span style="font-weight:600; color:#554439;"><i class="ph ph-pen"></i> Grafia:</span>
+                  <select class="font-select" id="font-style-select" onchange="EditorView.setFontStyle(this.value)">
+                    <option value="handwriting-1">✍️ Caveat (Corsivo Vivace)</option>
+                    <option value="handwriting-2">✏️ Patrick Hand (Stampatello a Mano)</option>
+                    <option value="handwriting-3">✒️ Kalam (Penna a Sfera Naturale)</option>
+                    <option value="handwriting-4">🖊️ Segoe Print (Manoscritto leggibile)</option>
+                    <option value="handwriting-5">🖋️ Comic Sans (Stampatello morbido)</option>
+                    <option value="handwriting-6">💃 Dancing Script (Corsivo elegante)</option>
+                    <option value="typewriter">⌨️ Special Elite (Macchina da Scrivere)</option>
+                    <option value="serif">📖 Lora (Serif Elegante)</option>
+                    <option value="sans">Moderno (Inter Sans)</option>
+                  </select>
+
+                  <div style="display:flex; align-items:center; gap:4px; margin-left:8px;">
+                    <span style="font-size:0.75rem; color:#6b5c50;">Misura:</span>
+                    <div class="font-size-btn-group">
+                      <button type="button" class="btn-font-size" data-size="small" onclick="EditorView.setFontSize('small')">A-</button>
+                      <button type="button" class="btn-font-size active" data-size="medium" onclick="EditorView.setFontSize('medium')">A</button>
+                      <button type="button" class="btn-font-size" data-size="large" onclick="EditorView.setFontSize('large')">A+</button>
+                    </div>
+                  </div>
+
+                  <div style="display:flex; align-items:center; gap:6px; margin-left:12px;">
+                    <span style="font-size:0.75rem; color:#6b5c50;">Inchiostro:</span>
+                    <div class="ink-color-dots">
+                      <span class="ink-dot selected" data-color="#1c2541" style="background:#1c2541;" onclick="EditorView.setInkColor('#1c2541')" title="Blu Stilografica"></span>
+                      <span class="ink-dot" data-color="#0f172a" style="background:#0f172a;" onclick="EditorView.setInkColor('#0f172a')" title="Nero China"></span>
+                      <span class="ink-dot" data-color="#4a2810" style="background:#4a2810;" onclick="EditorView.setInkColor('#4a2810')" title="Bruno Seppia"></span>
+                      <span class="ink-dot" data-color="#064e3b" style="background:#064e3b;" onclick="EditorView.setInkColor('#064e3b')" title="Verde Smeraldo"></span>
+                      <span class="ink-dot" data-color="#701a75" style="background:#701a75;" onclick="EditorView.setInkColor('#701a75')" title="Viola"></span>
+                      <span class="ink-dot" data-color="#b42318" style="background:#b42318;" onclick="EditorView.setInkColor('#b42318')" title="Rosso"></span>
+                      <span class="ink-dot" data-color="#c2410c" style="background:#c2410c;" onclick="EditorView.setInkColor('#c2410c')" title="Arancione"></span>
+                    </div>
+                  </div>
+
+                  <div class="ruled-controls" id="ruled-controls" aria-label="Regolazione righe del foglio">
+                    <label title="Sposta le righe rispetto al testo">
+                      Partenza <input type="range" id="ruled-start-input" min="-12" max="12" step="1" value="0" oninput="PlannerView.setRuledStart(this.value)">
+                      <output id="ruled-start-value">0 px</output>
+                    </label>
+                    <label title="Distanza tra le righe del foglio">
+                      Interlinea <input type="range" id="ruled-spacing-input" min="24" max="42" step="1" value="32" oninput="PlannerView.setRuledSpacing(this.value)">
+                      <output id="ruled-spacing-value">32 px</output>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Toolbar Markdown Rapida -->
+                <div class="md-actions-toolbar" style="margin-top:8px;">
+                  <button type="button" class="btn-md-action" onclick="EditorView.insertMarkdown('h1')" title="Titolo 1 (H1)"><strong>H1</strong></button>
+                  <button type="button" class="btn-md-action" onclick="EditorView.insertMarkdown('h2')" title="Titolo 2 (H2)"><strong>H2</strong></button>
+                  <button type="button" class="btn-md-action" onclick="EditorView.insertMarkdown('bold')" title="Grassetto"><i class="ph ph-text-b"></i></button>
+                  <button type="button" class="btn-md-action" onclick="EditorView.insertMarkdown('italic')" title="Corsivo"><i class="ph ph-text-italic"></i></button>
+                  <button type="button" class="btn-md-action" onclick="EditorView.insertMarkdown('checklist')" title="Casella Checklist"><i class="ph ph-check-square"></i></button>
+                  <button type="button" class="btn-md-action" onclick="EditorView.insertMarkdown('list')" title="Elenco puntato"><i class="ph ph-list-bullets"></i></button>
+                  <button type="button" class="btn-md-action" onclick="EditorView.insertMarkdown('quote')" title="Nota / Citazione"><i class="ph ph-quotes"></i></button>
+                  <button type="button" class="btn-md-action" onclick="EditorView.insertMarkdown('table')" title="Tabella"><i class="ph ph-table"></i></button>
+                  <button type="button" class="btn-md-action" onclick="EditorView.insertMarkdown('bash')" title="Blocco comando Bash" aria-label="Blocco comando Bash"><i class="ph ph-terminal-window"></i></button>
+                  <button type="button" class="btn-md-action" onclick="EditorView.insertMarkdown('csharp')" title="Blocco codice C#" aria-label="Blocco codice C#"><i class="ph ph-code"></i><small>C#</small></button>
+                  <button type="button" class="btn-md-action" onclick="EditorView.insertMarkdown('python')" title="Blocco codice Python" aria-label="Blocco codice Python"><i class="ph ph-code"></i><small>Py</small></button>
+                  <button type="button" class="btn-md-action" onclick="EditorView.insertMarkdown('code')" title="Blocco codice generico (HTML, Razor, CSS e altri linguaggi)" aria-label="Blocco codice generico"><i class="ph ph-brackets-curly"></i><small>Code</small></button>
+                  <button type="button" class="btn-md-action md-help-button" onclick="EditorView.toggleMarkdownHelp()" title="Guida alla formattazione Markdown" aria-label="Guida alla formattazione Markdown" aria-expanded="false">?</button>
+                  
+                  <!-- Pulsante Inserisci Immagine / File -->
+                  <label class="btn-md-action" title="Inserisci Immagine dal PC" style="cursor:pointer; display:flex; align-items:center;">
+                    <i class="ph ph-image"></i>
+                    <input type="file" accept="image/*" style="display:none;" onchange="EditorView.uploadImageFromFilePicker(event)" />
+                  </label>
+                </div>
+
+                <aside class="markdown-help" id="markdown-help" hidden aria-label="Guida Markdown">
+                  <strong>Guida rapida Markdown</strong>
+                  <ul>
+                    <li><code># Titolo</code>, <code>## Sottotitolo</code>, <code>### Sezione</code> — intestazioni</li>
+                    <li><code>**testo**</code> — grassetto; <code>*testo*</code> — corsivo; <code>~~testo~~</code> — barrato</li>
+                    <li><code>- elemento</code> — elenco; <code>- [ ] attività</code> — casella da spuntare</li>
+                    <li><code>&gt; nota</code> — citazione; <code>`codice`</code> — codice in linea</li>
+                    <li><code>[Visita il sito](https://esempio.it)</code> — link internet cliccabile</li>
+                    <li><code>![descrizione](URL-immagine)</code> — immagine da un URL</li>
+                    <li>Per ridimensionarla: in modalità modifica trascina col mouse il quadratino nell'angolo in basso a destra dell'immagine. La misura viene salvata automaticamente.</li>
+                    <li><code>---</code> — linea divisoria. Per i blocchi di codice usa tre accenti gravi su ogni lato.</li>
+                  </ul>
+                  <p>La formattazione appare nell'anteprima a destra. Nei link, usa l'indirizzo completo con <code>https://</code>.</p>
+                </aside>
+
+                <!-- Contenitore Split Editor Markdown & Anteprima dal Vivo -->
+                <div class="page-editor-container">
+                  <textarea class="page-textarea font-handwriting-1" id="page-editor-textarea" placeholder="Scrivi in Markdown..." oninput="EditorView.updateLivePreview()"></textarea>
+                  <div class="page-rendered-preview font-handwriting-1 size-medium ink-navy" id="page-rendered-preview">
+                    <!-- Rendering HTML Markdown in tempo reale -->
+                  </div>
+                </div>
+
+              </div>
+            </section>
+
+            <!-- SEZIONE 2: MANUTENZIONI DELLA CASA -->
+            <section class="planner-section-panel" id="section-maintenance">
+              <div class="maintenance-section">
+                <div class="section-hero-header">
+                  <h2><i class="ph ph-wrench"></i> Registro Manutenzioni & Impianti Casa</h2>
+                  <button type="button" class="btn-primary" onclick="MaintenanceView.openCreateModal()">
+                    <i class="ph ph-plus"></i> Nuova Scheda Impianto
+                  </button>
+                </div>
+
+                <div class="maintenance-grid" id="maintenance-grid">
+                  <!-- Generato da maintenance.js -->
+                </div>
+              </div>
+            </section>
+
+            <!-- SEZIONE 3: ISTRUZIONI & FACCENDE -->
+            <section class="planner-section-panel" id="section-chores">
+              <div class="chores-section">
+                <div class="section-hero-header">
+                  <h2><i class="ph ph-broom"></i> Guide d'Uso, Elettrodomestici & Checklist Faccende</h2>
+                  <button type="button" class="btn-primary" onclick="ChoresView.openCreateModal()">
+                    <i class="ph ph-plus"></i> Nuova Procedura / Guida
+                  </button>
+                </div>
+
+                <div class="chores-grid" id="chores-grid" style="margin-top: 18px;">
+                  <!-- Generato da chores.js -->
+                </div>
+              </div>
+            </section>
+
+            <!-- SEZIONE 4: SCADENZIARIO & TASSE -->
+            <section class="planner-section-panel" id="section-deadlines">
+              <div class="deadlines-section">
+                <div class="section-hero-header">
+                  <h2><i class="ph ph-calendar-check"></i> Scadenziario, Tributi, IMU/TARI & Bollette</h2>
+                  <button type="button" class="btn-primary" onclick="DeadlinesView.openCreateModal()">
+                    <i class="ph ph-plus"></i> Inserisci Scadenza
+                  </button>
+                </div>
+
+                <!-- Schede Metriche Rapide -->
+                <div class="deadlines-summary-cards" style="margin-top:16px;">
+                  <div class="stat-box">
+                    <span class="stat-label">Totale da Pagare</span>
+                    <div class="stat-val" id="stat-deadlines-pending" style="color:#1e3a8a;">0.00 €</div>
+                  </div>
+                  <div class="stat-box">
+                    <span class="stat-label">Scadenze Scadute</span>
+                    <div class="stat-val" id="stat-deadlines-overdue" style="color:#ef4444;">0</div>
+                  </div>
+                  <div class="stat-box">
+                    <span class="stat-label">Pagate con Successo</span>
+                    <div class="stat-val" id="stat-deadlines-paid" style="color:#10b981;">0</div>
+                  </div>
+                </div>
+
+                <!-- Tabella Scadenziario -->
+                <div class="deadlines-table-container">
+                  <table class="deadlines-table">
+                    <thead>
+                      <tr>
+                        <th style="width:40px;">Stato</th>
+                        <th>Descrizione & Categoria</th>
+                        <th>Scadenza</th>
+                        <th>Importo</th>
+                        <th>Esito</th>
+                        <th style="width:50px;">Azioni</th>
+                      </tr>
+                    </thead>
+                    <tbody id="deadlines-tbody">
+                      <!-- Generato da deadlines.js -->
+                    </tbody>
+                  </table>
+                </div>
+
+              </div>
+            </section>
+
+            <!-- SEZIONE 5: ARCHIVIO ALLEGATI & DOCUMENTI -->
+            <section class="planner-section-panel" id="section-attachments">
+              <div class="attachments-section">
+                <div class="section-hero-header">
+                  <h2><i class="ph ph-paperclip"></i> Archivio Documenti, Manuali PDF & Ricevute</h2>
+                </div>
+
+                <div class="attachments-filter-bar" role="toolbar" aria-label="Filtra archivio file">
+                  <div class="attachments-filter-buttons">
+                    <button type="button" class="attachment-filter-btn active" data-filter="all" onclick="AttachmentsView.setFilter('all', this)">Tutti</button>
+                    <button type="button" class="attachment-filter-btn" data-filter="documents" onclick="AttachmentsView.setFilter('documents', this)">Documenti</button>
+                    <button type="button" class="attachment-filter-btn" data-filter="images" onclick="AttachmentsView.setFilter('images', this)">Immagini</button>
+                    <button type="button" class="attachment-filter-btn" data-filter="archives" onclick="AttachmentsView.setFilter('archives', this)">ZIP</button>
+                    <button type="button" class="attachment-filter-btn" data-filter="code" onclick="AttachmentsView.setFilter('code', this)">Codice</button>
+                    <button type="button" class="attachment-filter-btn" data-filter="pdf" onclick="AttachmentsView.setFilter('pdf', this)">PDF</button>
+                  </div>
+                  <label class="attachments-search"><i class="ph ph-magnifying-glass"></i><input id="attachments-search-input" type="search" placeholder="Cerca file..." oninput="AttachmentsView.setSearch(this.value)" aria-label="Cerca file nell’archivio"></label>
+                </div>
+
+                <!-- Zona Caricamento File Drag & Drop -->
+                <div class="attachment-upload-zone" id="attachment-drop-zone" onclick="document.getElementById('gallery-file-input').click()" style="margin-top: 18px;">
+                  <i class="ph ph-cloud-arrow-up" style="font-size: 2.8rem; color: #b8860b;"></i>
+                  <h4 style="margin-top: 8px; color: #3b2c24;">Trascina qui i tuoi documenti o scontrini</h4>
+                  <p style="font-size: 0.85rem; color: #786657;">Supporta immagini (PNG, JPG, WebP) e documenti PDF</p>
+                  <input type="file" id="gallery-file-input" style="display:none;" onchange="if(this.files[0]) AttachmentsView.handleFileUpload(this.files[0])" />
+                </div>
+
+                <!-- Galleria File Caricati -->
+                <div class="attachments-gallery-grid" id="attachments-grid">
+                  <!-- Generato da attachments.js -->
+                </div>
+              </div>
+            </section>
+
+          </main>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       FINESTRE MODALI (DIALOGHI POPUP)
+       ========================================================================== -->
+
+  <!-- MODAL: CREAZIONE / MODIFICA TACCUINO -->
+  <div class="modal-overlay" id="modal-planner">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-planner-title"><i class="ph ph-book"></i> Nuovo Taccuino</h3>
+        <button type="button" class="btn-modal-close" onclick="DeskView.closeModal()">&times;</button>
+      </div>
+      <form id="planner-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Titolo del Taccuino / Agenda:</label>
+            <input type="text" class="form-control" id="planner-form-title" placeholder="Es. Scadenze & Tasse 2027" required />
+          </div>
+
+          <div class="form-group">
+            <label>Categoria Assegnabile:</label>
+            <input type="text" class="form-control" id="planner-form-category" placeholder="Es. Tasse, Casa, Lavoro, Progetti" required />
+          </div>
+
+          <div class="form-group">
+            <label>Descrizione o Note Scopo:</label>
+            <textarea class="form-control" id="planner-form-desc" rows="2" placeholder="Breve nota sullo scopo del taccuino..."></textarea>
+          </div>
+
+          <div class="form-group" id="planner-private-option" style="padding:12px; border:1px solid rgba(212,175,55,.45); border-radius:9px;">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+              <input type="checkbox" id="planner-form-private" onchange="DeskView.togglePrivateOption(this.checked)" />
+              <i class="ph ph-lock-key"></i> Crea come taccuino privato protetto da PIN
+            </label>
+            <div id="planner-private-pin-fields" style="display:none; margin-top:10px;">
+              <input type="password" class="form-control" id="planner-form-pin" minlength="8" maxlength="64" inputmode="numeric" autocomplete="new-password" placeholder="PIN (almeno 8 caratteri)" />
+              <small style="display:block; color:#d1b89d; margin-top:6px;">Nel taccuino privato sono disponibili solo le pagine. Il contenuto viene cifrato. Il PIN dimenticato non può essere recuperato. Per la sicurezza, sbloccabile dal browser locale del PC.</small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Colore Copertina:</label>
+            <input type="hidden" id="planner-form-color" value="#1e3a8a" />
+            <div class="color-palette-picker">
+              <span class="color-swatch selected" data-color="#1e3a8a" style="background:#1e3a8a;" title="Blu Reale Notte"></span>
+              <span class="color-swatch" data-color="#8b1e3f" style="background:#8b1e3f;" title="Bordeaux / Vino"></span>
+              <span class="color-swatch" data-color="#1b4332" style="background:#1b4332;" title="Verde Bosco"></span>
+              <span class="color-swatch" data-color="#b45309" style="background:#b45309;" title="Cuoio / Senape"></span>
+              <span class="color-swatch" data-color="#581c87" style="background:#581c87;" title="Prugna Reale"></span>
+              <span class="color-swatch" data-color="#1e293b" style="background:#1e293b;" title="Antracite Scuro"></span>
+              <span class="color-swatch" data-color="#0e7490" style="background:#0e7490;" title="Petrolio Profondo"></span>
+              <span class="color-swatch" data-color="#9a3412" style="background:#9a3412;" title="Terracotta Calda"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Texture Rilegatura:</label>
+            <select class="form-control" id="planner-form-pattern">
+              <option value="leather">Pelle Naturale Liscia</option>
+              <option value="linen">Tessuto Lino Rigato</option>
+              <option value="vintage">Cuoio Vintage Sfumato</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="DeskView.closeModal()">Annulla</button>
+          <button type="submit" class="btn-primary">Salva Taccuino</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NUOVA MANUTENZIONE CASA -->
+  <div class="modal-overlay" id="modal-maint-create">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3><i class="ph ph-wrench"></i> Nuova Manutenzione Impianto</h3>
+        <button type="button" class="btn-modal-close" onclick="document.getElementById('modal-maint-create').classList.remove('active')">&times;</button>
+      </div>
+      <form id="maint-create-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Descrizione / Nome Impianto:</label>
+            <input type="text" class="form-control" id="maint-form-title" placeholder="Es. Controllo Fumi Caldaia a Condensazione" required />
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label>Categoria:</label>
+              <select class="form-control" id="maint-form-category">
+                <option value="Riscaldamento">Riscaldamento</option>
+                <option value="Climatizzazione">Climatizzazione</option>
+                <option value="Idraulica">Idraulica & Acqua</option>
+                <option value="Elettrodomestici">Elettrodomestici</option>
+                <option value="Sicurezza">Sicurezza & Allarme</option>
+                <option value="Giardino">Giardino & Esterno</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Zona / Stanza:</label>
+              <input type="text" class="form-control" id="maint-form-location" placeholder="Es. Locale caldaia, Salotto" />
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label>Frequenza Ripetizione:</label>
+              <select class="form-control" id="maint-form-freq">
+                <option value="1">Mensile (1 mese)</option>
+                <option value="3">Trimestrale (3 mesi)</option>
+                <option value="6">Semestrale (6 mesi)</option>
+                <option value="12" selected>Annuale (12 mesi)</option>
+                <option value="24">Biennale (24 mesi)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Prossima Scadenza:</label>
+              <input type="date" class="form-control" id="maint-form-next-due" required />
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label>Ultimo Intervento Effettuato:</label>
+              <input type="date" class="form-control" id="maint-form-last-done" />
+            </div>
+            <div class="form-group">
+              <label>Costo Stimato (€):</label>
+              <input type="number" step="0.01" class="form-control" id="maint-form-cost" value="0.00" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Ditta o Tecnico Incaricato (con telefono):</label>
+            <input type="text" class="form-control" id="maint-form-tech" placeholder="Es. Termoidraulica Rossi (Tel: 02 1234567)" />
+          </div>
+
+          <div class="form-group">
+            <label>Note o Istruzioni Particolari:</label>
+            <textarea class="form-control" id="maint-form-notes" rows="2" placeholder="Ricordare bollino regionale, pulizia ugelli..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="document.getElementById('modal-maint-create').classList.remove('active')">Annulla</button>
+          <button type="submit" class="btn-primary">Salva Scheda</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: REGISTRA INTERVENTO EFFETTUATO -->
+  <div class="modal-overlay" id="modal-maint-log">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3><i class="ph ph-check-circle"></i> Registra Intervento Manutenzione</h3>
+        <button type="button" class="btn-modal-close" onclick="document.getElementById('modal-maint-log').classList.remove('active')">&times;</button>
+      </div>
+      <form id="maint-log-form">
+        <div class="modal-body">
+          <p style="font-size:0.9rem; color:#d4af37;" id="log-task-title">Impianto</p>
+
+          <div class="form-group">
+            <label>Data di Esecuzione:</label>
+            <input type="date" class="form-control" id="log-form-date" required />
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label>Costo Sostenuto (€):</label>
+              <input type="number" step="0.01" class="form-control" id="log-form-cost" value="0.00" />
+            </div>
+            <div class="form-group">
+              <label>Tecnico Esecutore:</label>
+              <input type="text" class="form-control" id="log-form-tech" placeholder="Nome tecnico" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Note dell'Intervento / Ricambi Sostituiti:</label>
+            <textarea class="form-control" id="log-form-notes" rows="2" placeholder="Sostituito elettrodo accensione, prova fumi ok"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="document.getElementById('modal-maint-log').classList.remove('active')">Annulla</button>
+          <button type="submit" class="btn-primary">Registra & Ricalcola Scadenza</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NUOVA GUIDA / FACCENDA DOMESTICA -->
+  <div class="modal-overlay" id="modal-chore-create">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3><i class="ph ph-broom"></i> Nuova Guida o Procedura Casa</h3>
+        <button type="button" class="btn-modal-close" onclick="document.getElementById('modal-chore-create').classList.remove('active')">&times;</button>
+      </div>
+      <form id="chore-create-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Titolo Guida / Procedura:</label>
+            <input type="text" class="form-control" id="chore-form-title" placeholder="Es. Pulizia Filtro Cappa e Ripristino" required />
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label>Categoria:</label>
+              <input type="text" class="form-control" id="chore-form-category" value="Faccende Domestiche" required />
+            </div>
+            <div class="form-group">
+              <label>Frequenza Consigliata:</label>
+              <input type="text" class="form-control" id="chore-form-freq" value="Mensile" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Breve Riassunto Scopo:</label>
+            <input type="text" class="form-control" id="chore-form-summary" placeholder="Istruzioni rapide per..." />
+          </div>
+
+          <div class="form-group">
+            <label>Passaggi Checklist (Uno per riga):</label>
+            <textarea class="form-control" id="chore-form-steps" rows="4" placeholder="1. Primo passaggio&#10;2. Secondo passaggio"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Istruzioni Dettagliate o Note in Markdown:</label>
+            <textarea class="form-control" id="chore-form-notes" rows="3" placeholder="Scrivi note o dettagli aggiuntivi..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="document.getElementById('modal-chore-create').classList.remove('active')">Annulla</button>
+          <button type="submit" class="btn-primary">Salva Guida</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NUOVA SCADENZA / TASSA -->
+  <div class="modal-overlay" id="modal-deadline-create">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3><i class="ph ph-calendar-check"></i> Inserisci Nuova Scadenza / Tributo</h3>
+        <button type="button" class="btn-modal-close" onclick="document.getElementById('modal-deadline-create').classList.remove('active')">&times;</button>
+      </div>
+      <form id="deadline-create-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Titolo / Descrizione Spesa:</label>
+            <input type="text" class="form-control" id="deadline-form-title" placeholder="Es. Saldo TARI 2027 Comune" required />
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label>Categoria:</label>
+              <select class="form-control" id="deadline-form-category">
+                <option value="Tasse & Tributi">Tasse & Tributi</option>
+                <option value="Utenze & Bollette">Utenze & Bollette</option>
+                <option value="Assicurazioni">Assicurazioni</option>
+                <option value="Veicoli">Veicoli & Bollo</option>
+                <option value="Casa & Condominio">Casa & Condominio</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Data di Scadenza:</label>
+              <input type="date" class="form-control" id="deadline-form-date" required />
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label>Importo (€):</label>
+              <input type="number" step="0.01" class="form-control" id="deadline-form-amount" value="100.00" required />
+            </div>
+
+            <div class="form-group">
+              <label>Metodo di Pagamento:</label>
+              <select class="form-control" id="deadline-form-method">
+                <option value="PagoPA">PagoPA</option>
+                <option value="Modello F24">Modello F24</option>
+                <option value="Bonifico Bancario">Bonifico Bancario</option>
+                <option value="Addebito Diretto (RID)">Addebito Diretto (RID)</option>
+                <option value="Bollettino Postale">Bollettino Postale</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Note o Codice Avviso:</label>
+            <input type="text" class="form-control" id="deadline-form-notes" placeholder="Codice IUV, IBAN o note di pagamento" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="document.getElementById('modal-deadline-create').classList.remove('active')">Annulla</button>
+          <button type="submit" class="btn-primary">Salva Scadenza</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPOSTAZIONI SCRIVANIA, SFONDI & BACKUP -->
+  <div class="modal-overlay" id="modal-settings">
+    <div class="modal-dialog" style="max-width: 620px;">
+      <div class="modal-header">
+        <h3><i class="ph ph-gear"></i> Impostazioni Scrivania</h3>
+        <button type="button" class="btn-modal-close" onclick="App.closeSettingsModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-tabs-row">
+          <button type="button" class="btn-settings-tab active" id="tab-btn-themes" onclick="App.switchSettingsTab('themes')">
+            <i class="ph ph-palette"></i> <span>Sfondo Scrivania</span>
+          </button>
+          <button type="button" class="btn-settings-tab" id="tab-btn-backup" onclick="App.switchSettingsTab('backup')">
+            <i class="ph ph-database"></i> <span>Backup archivio</span>
+          </button>
+          <button type="button" class="btn-settings-tab" id="tab-btn-mocks" onclick="App.switchSettingsTab('mocks')">
+            <i class="ph ph-flask"></i> <span>Dati MOCK</span>
+          </button>
+        </div>
+
+        <!-- Sezione Sfondi Scrivania -->
+        <div id="settings-panel-themes">
+          <p style="font-size:0.85rem; color:#d1b89d; margin-bottom:12px;">Scegli l'ambientazione per la tua scrivania:</p>
+          <div class="theme-presets-grid">
+            <div class="theme-card-choice active" id="theme-card-wood-dark" onclick="App.setDeskTheme('wood-dark')">
+              <div class="theme-preview-circle" style="background: linear-gradient(135deg, #2a1b12, #160d08);"></div>
+              <span style="font-size:0.82rem; font-weight:600;">Noce Scuro</span>
+              <span style="font-size:0.72rem; color:#a89a8a;">Classico caldo</span>
+            </div>
+            <div class="theme-card-choice" id="theme-card-wood-light" onclick="App.setDeskTheme('wood-light')">
+              <div class="theme-preview-circle" style="background: linear-gradient(135deg, #856347, #523b28);"></div>
+              <span style="font-size:0.82rem; font-weight:600;">Rovere Caldo</span>
+              <span style="font-size:0.72rem; color:#a89a8a;">Luminoso naturale</span>
+            </div>
+            <div class="theme-card-choice" id="theme-card-slate" onclick="App.setDeskTheme('slate')">
+              <div class="theme-preview-circle" style="background: linear-gradient(135deg, #1e293b, #0f172a);"></div>
+              <span style="font-size:0.82rem; font-weight:600;">Ardesia & Pietra</span>
+              <span style="font-size:0.72rem; color:#a89a8a;">Minimal dark</span>
+            </div>
+          </div>
+
+          <div style="margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.1);">
+            <label style="font-size:0.85rem; font-weight:600; color:#ffd700; display:block; margin-bottom:6px;">
+              <i class="ph ph-image"></i> Oppure carica un'immagine di sfondo personalizzata:
+            </label>
+            <input type="file" id="custom-wallpaper-input" accept="image/*" class="form-control" onchange="App.handleCustomWallpaperUpload(event)" />
+            <small style="color:#a89a8a; font-size:0.75rem; display:block; margin-top:4px;">Carica una tua foto o texture (salvata localmente nel browser).</small>
+          </div>
+        </div>
+
+        <!-- Sezione Backup archivio Database -->
+        <div id="settings-panel-backup" style="display:none;">
+          <div style="background: rgba(0,0,0,0.3); border-radius:10px; padding:16px; margin-bottom:16px;">
+            <h4 style="color:#ffd700; font-size:0.95rem; display:flex; align-items:center; gap:8px;">
+              <i class="ph ph-download-simple"></i> Scarica Backup Database
+            </h4>
+            <p style="font-size:0.82rem; color:#d1b89d; margin:6px 0 12px 0;">
+              Scarica una copia del database condiviso con MyDigitalArchive. Gli allegati sono conservati nelle cartelle dei file locali.
+            </p>
+            <a href="/taccuini/api/system/backup" download class="btn-primary" style="display:inline-flex; align-items:center; gap:6px; text-decoration:none;">
+              <i class="ph ph-file-arrow-down"></i> Scarica File Backup (.db)
+            </a>
+          </div>
+
+          <p>Per ripristinare il database condiviso, conserva il file insieme alla cartella degli allegati e ripristinalo a server chiuso.</p>
+        </div>
+
+        <div id="settings-panel-mocks" style="display:none;">
+          <div style="background: rgba(0,0,0,0.3); border-radius:10px; padding:16px;">
+            <h4 style="color:#ffd700; font-size:0.95rem; display:flex; align-items:center; gap:8px;">
+              <i class="ph ph-flask"></i> Gestione dati dimostrativi
+            </h4>
+            <p style="font-size:0.82rem; color:#d1b89d; margin:6px 0 12px 0;">
+              Rimuovi tutti i taccuini, le pagine e i dati collegati. Prima dell'operazione viene creato un backup automatico.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <button type="button" class="btn-danger settings-delete-all-button" onclick="App.resetMockData(false)">
+                <i class="ph ph-trash"></i> Rimuovi tutti i taccuini
+              </button>
+              <button type="button" class="btn-primary" onclick="App.resetMockData(true)">
+                <i class="ph ph-arrow-counter-clockwise"></i> Ricrea i MOCK
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="App.closeSettingsModal()">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-confirm-delete" role="alertdialog" aria-modal="true" aria-labelledby="confirm-delete-title">
+    <div class="modal-dialog confirm-delete-dialog">
+      <div class="modal-header"><h3 id="confirm-delete-title"><i class="ph ph-warning"></i> Conferma eliminazione</h3></div>
+      <div class="modal-body"><p id="confirm-delete-message">Vuoi eliminare questo elemento?</p></div>
+      <div class="modal-footer"><button type="button" class="btn-secondary" onclick="ConfirmDialog.close(false)">Annulla</button><button type="button" class="btn-danger" id="confirm-delete-accept" onclick="ConfirmDialog.close(true)">Elimina</button></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-private-pin" role="dialog" aria-modal="true" aria-labelledby="private-pin-title">
+    <div class="modal-dialog" style="max-width:420px;">
+      <div class="modal-header">
+        <h3 id="private-pin-title"><i class="ph ph-lock-key"></i> Sblocca taccuino privato</h3>
+        <button type="button" class="btn-modal-close" onclick="PlannerView.cancelPin()" aria-label="Annulla">&times;</button>
+      </div>
+      <form id="private-pin-form" onsubmit="PlannerView.submitPin(event)">
+        <div class="modal-body">
+          <p style="margin:0;color:#d1b89d;">Inserisci il PIN per decifrare e aprire le pagine.</p>
+          <input type="password" class="form-control" id="private-pin-input" minlength="8" maxlength="64" inputmode="numeric" autocomplete="current-password" placeholder="PIN (almeno 8 caratteri)" required />
+          <small id="private-pin-error" style="display:none;color:#fca5a5;"></small>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="PlannerView.cancelPin()">Annulla</button>
+          <button type="submit" class="btn-primary"><i class="ph ph-lock-open"></i> Sblocca</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Script Applicativi -->
+  <script src="/static/choices/js/confirm-dialog.js?v=4"></script>
+  <script src="/static/choices/js/lib/markdown-engine.js?v=7"></script>
+  <script src="/static/choices/js/sound.js?v=2"></script>
+  <script src="/static/choices/js/desk.js?v=7"></script>
+  <script src="/static/choices/js/planner.js?v=10"></script>
+  <script src="/static/choices/js/editor.js?v=11"></script>
+  <script src="/static/choices/js/maintenance.js?v=2"></script>
+  <script src="/static/choices/js/chores.js?v=2"></script>
+  <script src="/static/choices/js/deadlines.js?v=2"></script>
+  <script src="/static/choices/js/attachments.js?v=2"></script>
+  <script src="/static/choices/js/app.js?v=5"></script>
+</body>
+</html>
+

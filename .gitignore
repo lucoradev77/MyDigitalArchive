@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Ambiente virtuale
+.venv/
+venv/
+env/
+
+# PyInstaller
+/build/
+/dist/
+/dist-backup-*/
+/dist-retired-*/
+/*.spec
+!/MyDigitalArchive.spec
+
+# Database e file temporanei SQLite locali
+/archivio.sqlite3
+/archivio.sqlite3-journal
+/archivio.sqlite3-wal
+/archivio.sqlite3-shm
+
+# Preferenze locali (l'app usa i valori predefiniti se il file manca)
+/settings.json
+
+# File generati dal sistema operativo
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Copie di sicurezza e allegati personali dei taccuini
+*.pre-taccuini.bak
+/user_assets/choices_uploads/
+
+/logs/
+*.log
+/.tmp-dom-test/
+/.tmp-*.cjs
+/build-interactions/
+/dist-interactions/
+/user_assets/
+/Markdown/
+/webview-data/
+/appearance.json
+/archivio.sqlite3*
+/archivio_demo/

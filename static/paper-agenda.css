@@ -1,0 +1,15 @@
+.paper-agenda-link{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:10px 12px;border:1px solid #a87d45;border-radius:10px;background:linear-gradient(145deg,#493425,#241b14);color:#f3dbb3;text-align:left;cursor:pointer}
+.paper-agenda-link svg{width:55px;flex-shrink:0;filter:drop-shadow(0 3px 3px #0006)}
+.paper-agenda-link span{display:grid;gap:3px}
+.paper-agenda-link small{font-size:11px;color:#dac19b}
+.paper-agenda-link:hover{border-color:#e4bd76}
+.paper-agenda-dialog{width:min(720px,92vw);max-width:92vw;max-height:92dvh;box-sizing:border-box;padding:12px;border:4px solid #79502f;border-radius:15px;background:#302219;color:#f5dfb9;box-shadow:0 20px 70px #000a}
+.paper-agenda-dialog::backdrop{background:#100c09aa}
+.paper-agenda-dialog header,.paper-agenda-dialog footer,.paper-date-nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.paper-agenda-dialog header{padding:5px 8px 12px;font:18px Georgia,serif}
+.paper-agenda-dialog header button,.paper-date-nav button{background:#4b3322;border:1px solid #ad8954;color:#f4d7a1;border-radius:7px;padding:5px 10px;cursor:pointer}
+.paper-page{padding:18px 22px;background:#f0dfba;color:#49341f;border-radius:5px 11px 11px 5px;box-shadow:inset 7px 0 9px #8c653b55}
+.paper-date-nav input{color:#49341f;background:#f8eaca;border:1px solid #b89a6c;border-radius:5px;padding:4px}
+.paper-page h2{font:italic 24px Georgia,serif;margin:16px 0 8px}
+.paper-page textarea{display:block;width:100%;height:min(42vh,380px);resize:vertical;box-sizing:border-box;border:0;outline-color:#a47b44;color:#392a1b;font:17px/30px Georgia,serif;padding:0 6px;background:repeating-linear-gradient(transparent 0 29px,#b79d7055 29px 30px)}
+.paper-agenda-dialog footer{padding:12px 4px 2px}
