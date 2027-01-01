@@ -100,6 +100,18 @@
     .button:hover { transform: translateY(-2px); border-color: var(--accent); }
     .button.primary { border-color: var(--accent); background: var(--accent); color: #172019; }
     .release-note { margin: 12px 0 0; color: var(--muted); font-size: .85rem; }
+    .install-guide {
+      max-width: 680px;
+      margin: 24px auto 0;
+      padding: 18px 22px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      text-align: left;
+    }
+    .install-guide h2 { margin: 0 0 8px; font-size: 1rem; }
+    .install-guide ol { margin: 0; padding-left: 1.35rem; color: var(--muted); font-size: .9rem; }
+    .install-guide li + li { margin-top: 6px; }
     .room {
       position: relative;
       overflow: hidden;
@@ -225,6 +237,14 @@
           </a>
         </div>
         <p class="release-note" data-i18n="releaseNote">Download gratuito dalla release GitHub più recente · ZIP portatile, nessun dato incluso</p>
+        <aside class="install-guide" aria-labelledby="installTitle">
+          <h2 id="installTitle" data-i18n="installTitle">Primo avvio su Windows</h2>
+          <ol>
+            <li data-i18n="installUnblock">Dopo aver scaricato lo ZIP, fai clic destro sul file, scegli Proprietà e nella scheda Generale seleziona Sblocca (se presente); poi conferma con OK.</li>
+            <li data-i18n="installExtract">Estrai lo ZIP nella cartella in cui vuoi tenere il programma. Non avviare l’EXE direttamente dall’anteprima dello ZIP.</li>
+            <li data-i18n="installSmartScreen">Al primo avvio, se compare l’avviso di Microsoft Defender SmartScreen (blu o rosso), seleziona Ulteriori informazioni &gt; Esegui comunque. Procedi solo se hai scaricato il file dalla release ufficiale di MyDigitalArchive.</li>
+          </ol>
+        </aside>
       </section>
 
       <section class="room" aria-label="Digital archive areas">
@@ -323,6 +343,10 @@
         intro: "Organizza documenti, faldoni, appunti e strumenti in una stanza digitale interattiva. Un archivio personale, locale e pronto da configurare.",
         download: "Scarica per Windows 64-bit", sourceButton: "Esplora il progetto",
         releaseNote: "Download gratuito dalla release GitHub più recente · ZIP portatile, nessun dato incluso",
+        installTitle: "Primo avvio su Windows",
+        installUnblock: "Dopo aver scaricato lo ZIP, fai clic destro sul file, scegli Proprietà e nella scheda Generale seleziona Sblocca (se presente); poi conferma con OK.",
+        installExtract: "Estrai lo ZIP nella cartella in cui vuoi tenere il programma. Non avviare l’EXE direttamente dall’anteprima dello ZIP.",
+        installSmartScreen: "Al primo avvio, se compare l’avviso di Microsoft Defender SmartScreen (blu o rosso), seleziona Ulteriori informazioni > Esegui comunque. Procedi solo se hai scaricato il file dalla release ufficiale di MyDigitalArchive.",
         spacesKicker: "Tre spazi, il tuo archivio",
         deskTitle: "La scrivania", deskText: "Pratiche attive, note e strumenti che scegli tu.",
         cabinetTitle: "Il mobile", cabinetText: "Faldoni importanti, sempre a portata di mano.",
@@ -349,6 +373,10 @@
         intro: "Organize documents, folders, notes, and tools in an interactive digital room. A personal, local archive ready for you to set up.",
         download: "Download for Windows 64-bit", sourceButton: "Explore the project",
         releaseNote: "Free download from the latest GitHub release · Portable ZIP, no personal data included",
+        installTitle: "First launch on Windows",
+        installUnblock: "After downloading the ZIP, right-click it, select Properties, and on the General tab select Unblock (if available); then confirm with OK.",
+        installExtract: "Extract the ZIP to the folder where you want to keep the app. Do not launch the EXE directly from the ZIP preview.",
+        installSmartScreen: "On first launch, if Microsoft Defender SmartScreen shows a blue or red warning, select More info > Run anyway. Only proceed if you downloaded the file from the official MyDigitalArchive release.",
         spacesKicker: "Three spaces, your archive",
         deskTitle: "The desk", deskText: "Active work, notes, and the tools you choose.",
         cabinetTitle: "The cabinet", cabinetText: "Important folders, always close at hand.",
