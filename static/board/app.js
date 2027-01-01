@@ -123,7 +123,9 @@
   }
 
   async function createBoardFromTemplate(tplId) {
-    const tpl = window.BOARD_TEMPLATES.find((t) => t.id === tplId) || window.BOARD_TEMPLATES[0];
+    const tpl = window.BOARD_TEMPLATES.find((t) => t.id === tplId)
+      || window.BOARD_TEMPLATES.find((t) => t.id === "blank")
+      || window.BOARD_TEMPLATES[0];
     const data = tpl.build();
     data.id = uid("board");
     data.updatedAt = Date.now();
@@ -2265,7 +2267,7 @@
       <div class="field-group">
         <label>Modello di partenza</label>
         <select id="ncTemplate">
-          ${window.BOARD_TEMPLATES.map((t) => `<option value="${t.id}">${t.icon} ${escapeHtml(t.title)}</option>`).join("")}
+          ${window.BOARD_TEMPLATES.map((t) => `<option value="${t.id}" ${t.id === "blank" ? "selected" : ""}>${t.icon} ${escapeHtml(t.title)}</option>`).join("")}
         </select>
       </div>
       <div class="field-group">
@@ -2287,7 +2289,9 @@
     `;
     $("#btnCreateNewCase").addEventListener("click", async () => {
       const tplId = $("#ncTemplate").value;
-      const tpl = window.BOARD_TEMPLATES.find((t) => t.id === tplId) || window.BOARD_TEMPLATES[0];
+      const tpl = window.BOARD_TEMPLATES.find((t) => t.id === tplId)
+        || window.BOARD_TEMPLATES.find((t) => t.id === "blank")
+        || window.BOARD_TEMPLATES[0];
       const data = tpl.build();
       data.id = uid("board");
       data.code = $("#ncCode").value.trim() || `CASO-${Date.now().toString().slice(-4)}`;
@@ -2398,7 +2402,7 @@
         renderCasesList();
         if (board && board.id === c.id) {
           if (boardsList.length) await loadBoard(boardsList[0].id);
-          else await createBoardFromTemplate("investigation");
+          else await createBoardFromTemplate("blank");
         }
       });
     }
@@ -2491,7 +2495,7 @@
       const requested = new URLSearchParams(location.search).get("board");
       await loadBoard((boardsList.find(b => b.id === requested) || boardsList[0]).id);
     } else if (me.role === "admin") {
-      await createBoardFromTemplate("investigation");
+      await createBoardFromTemplate("blank");
     } else {
       board = null;
       renderAll();
