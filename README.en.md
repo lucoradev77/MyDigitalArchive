@@ -51,3 +51,5 @@ The ZIP is created at `dist\MyDigitalArchive-Windows-x64.zip`. GitHub Actions al
 The bilingual download site is in [`docs/`](docs/). To enable it, select **Settings → Pages → GitHub Actions**. See the [Italian README](README.md) for the Italian version.
 
 Distributed under the [MIT License](LICENSE).
+
+Conceived and built by Luca Corallo in late December 2026 - lucoradev@outlook.it

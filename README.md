@@ -51,3 +51,5 @@ Lo ZIP viene creato in `dist\MyDigitalArchive-Windows-x64.zip`. Anche GitHub Act
 Il sito bilingue di download è in [`docs/`](docs/); per abilitarlo seleziona **Settings → Pages → GitHub Actions**. Vedi [README in English](README.en.md) per la versione inglese.
 
 Distribuito con licenza [MIT](LICENSE).
+
+Ideato e realizzato da Luca Corallo a fine dicembre 2026 - lucoradev@outlook.it
