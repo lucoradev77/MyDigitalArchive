@@ -2,6 +2,26 @@ from __future__ import annotations
 
 import sys
 
+# Entry point dedicato al dialogo, anche nell'eseguibile PyInstaller.
+if __name__ == "__main__" and "--pick-folder" in sys.argv:
+    import json
+    from pathlib import Path
+    try:
+        import tkinter as tk
+        from tkinter import filedialog
+        root = tk.Tk()
+        root.withdraw()
+        root.attributes("-topmost", True)
+        try:
+            folder = filedialog.askdirectory(parent=root, title="Seleziona la cartella per il faldone")
+        finally:
+            root.destroy()
+        result = {"path": folder or ""}
+    except Exception as exc:
+        result = {"error": str(exc)}
+    Path(sys.argv[sys.argv.index("--pick-folder") + 1]).write_text(json.dumps(result), encoding="utf-8")
+    raise SystemExit
+
 if __name__ == "__main__" and "--folderencrypt" in sys.argv:
     sys.argv.remove("--folderencrypt")
     from folder_encrypt.app import main as folder_encrypt_main
@@ -1373,22 +1393,23 @@ def api_binder_delete_item(binder_id: int):
 @app.post("/api/browse-folder")
 def api_browse_folder():
     """Open native Windows folder picker dialog safely in a helper subprocess."""
-    script = (
-        "import tkinter as tk; from tkinter import filedialog; "
-        "r = tk.Tk(); r.withdraw(); r.attributes('-topmost', True); "
-        "p = filedialog.askdirectory(title='Seleziona la cartella per il faldone'); "
-        "print(p or '')"
-    )
     try:
-        proc = subprocess.run(
-            [sys.executable, "-c", script],
-            capture_output=True,
-            text=True,
-            timeout=120,
-            check=False,
-        )
-        folder = (proc.stdout or "").strip()
-        return jsonify({"path": folder})
+        command = [sys.executable]
+        if not getattr(sys, "frozen", False):
+            command.append(str(Path(__file__).resolve()))
+        with tempfile.TemporaryDirectory() as directory:
+            result_path = Path(directory) / "selection.json"
+            proc = subprocess.run(
+                command + ["--pick-folder", str(result_path)],
+                capture_output=True, timeout=120, check=False,
+                creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
+            )
+            if proc.returncode or not result_path.is_file():
+                raise RuntimeError("Il selettore non ha restituito un risultato.")
+            result = json.loads(result_path.read_text(encoding="utf-8"))
+        if "error" in result:
+            raise RuntimeError(result["error"])
+        return jsonify({"path": result.get("path", "")})
     except Exception as exc:
         return jsonify({"error": f"Impossibile aprire il selettore cartelle: {exc}"}), 500
 
