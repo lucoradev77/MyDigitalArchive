@@ -4,27 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="MyDigitalArchive: il tuo archivio digitale privato in una stanza interattiva. Open source e gratuito.">
-  <meta name="theme-color" content="#101712">
+  <meta name="theme-color" content="#231b15">
   <title>MyDigitalArchive — Il tuo archivio, a modo tuo</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #101712;
-      --panel: #18231d;
-      --panel-light: #202e26;
-      --line: #34463a;
-      --text: #f0f3e8;
-      --muted: #b2bdae;
-      --accent: #c8d99a;
-      --accent-dark: #9eb573;
-      --warm: #d7a977;
+      --bg: #231b15;
+      --panel: #2c1b12;
+      --panel-light: #472b1c;
+      --line: #6e442c;
+      --text: #f4e3c9;
+      --muted: #cbb79a;
+      --accent: #d4a467;
+      --accent-dark: #8d5c3b;
+      --warm: #d4af37;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
       background:
-        radial-gradient(ellipse at 50% -18%, #344535 0, transparent 56%),
+        radial-gradient(ellipse at 50% -18%, #472b1c 0, transparent 56%),
         var(--bg);
       color: var(--text);
       font: 16px/1.65 "Segoe UI", system-ui, sans-serif;
@@ -39,15 +39,15 @@
       padding: 22px 0;
       border-bottom: 1px solid #ffffff16;
     }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; text-decoration: none; }
     .brand-mark {
       display: grid;
       width: 42px;
       height: 42px;
       place-items: center;
-      border: 1px solid #c8d99a70;
+      border: 1px solid #d4a46770;
       border-radius: 12px;
-      background: #c8d99a12;
+      background: #d4a46712;
       color: var(--accent);
       font-size: 22px;
     }
@@ -70,11 +70,11 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      border: 1px solid #c8d99a50;
+      border: 1px solid #d4a46750;
       border-radius: 99px;
       padding: 5px 13px;
       color: var(--accent);
-      background: #c8d99a0e;
+      background: #d4a4670e;
       font-size: .83rem;
       font-weight: 650;
     }
@@ -103,33 +103,40 @@
     .room {
       position: relative;
       overflow: hidden;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
       margin: 30px auto 68px;
-      padding: 28px;
-      border: 1px solid #ffffff18;
+      padding: 42px 32px 32px;
+      border: 1px solid #6e442c;
       border-radius: 20px;
-      background:
-        linear-gradient(180deg, #29362a 0 12%, #18231d 12% 100%);
+      background: linear-gradient(180deg, #2f2a25 0%, #3a332b 18%, #231b15 100%);
       box-shadow: 0 26px 90px #0005;
     }
     .room:before {
       position: absolute;
-      top: 12%;
-      right: 7%;
-      left: 7%;
+      top: 20px;
+      right: 32px;
+      left: 32px;
       height: 1px;
-      background: #c8d99a50;
+      background: #8d5c3b;
       content: "";
     }
+    .room-kicker {
+      margin: 0 0 16px;
+      color: var(--accent);
+      font-size: .76rem;
+      font-weight: 750;
+      letter-spacing: .14em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .room-zones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
     .zone {
       position: relative;
       min-height: 168px;
       padding: 21px;
-      border: 1px solid #ffffff18;
+      border: 1px solid #6e442c;
       border-radius: 13px;
-      background: linear-gradient(145deg, #26342a, #19231d);
+      background: linear-gradient(145deg, #472b1c, #2c1b12 72%);
+      box-shadow: inset 0 1px #8d5c3b55, 0 8px 20px #0002;
     }
     .zone-icon { color: var(--warm); font-size: 1.65rem; }
     .zone h2 { margin: 9px 0 4px; font-size: 1.08rem; }
@@ -138,11 +145,12 @@
     .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
     .feature {
       padding: 22px;
-      border: 1px solid #ffffff16;
+      border: 1px solid #6e442c;
       border-radius: 13px;
-      background: var(--panel);
+      background: linear-gradient(145deg, #30231b, #241913);
+      box-shadow: inset 0 1px #8d5c3b30, 0 8px 20px #0002;
     }
-    .feature-icon { font-size: 1.45rem; }
+    .feature-icon { color: var(--accent); font-size: 1.45rem; }
     .feature h3 { margin: 8px 0 5px; font-size: 1.03rem; }
     .feature p { margin: 0; color: var(--muted); font-size: .91rem; }
     .privacy {
@@ -152,9 +160,9 @@
       align-items: start;
       margin-top: 48px;
       padding: 24px;
-      border: 1px solid #c8d99a45;
+      border: 1px solid #d4a46745;
       border-radius: 14px;
-      background: #c8d99a0b;
+      background: #d4a4670b;
     }
     .privacy-icon { color: var(--accent); font-size: 1.7rem; }
     .privacy h2 { margin: 0 0 5px; font-size: 1.12rem; }
@@ -173,8 +181,10 @@
       header { flex-direction: column; }
       nav { justify-content: center; flex-wrap: wrap; gap: 14px; }
       .hero { padding-top: 54px; }
-      .room, .features { grid-template-columns: 1fr; }
-      .room { padding: 19px; }
+      .features { grid-template-columns: 1fr; }
+      .room { padding: 38px 18px 20px; }
+      .room:before { right: 18px; left: 18px; }
+      .room-zones { grid-template-columns: 1fr; }
       .zone { min-height: auto; }
       footer { flex-direction: column; text-align: center; }
     }
@@ -203,7 +213,7 @@
 
     <main>
       <section class="hero">
-        <div class="eyebrow" data-i18n="eyebrow">OPEN SOURCE · LICENZA MIT · WINDOWS</div>
+        <div class="eyebrow" data-i18n="eyebrow">OPEN SOURCE · LICENZA MIT · STILE NOCE · WINDOWS</div>
         <h1 data-i18n-html="title">Il tuo archivio.<br><span>A modo tuo.</span></h1>
         <p class="hero-copy" data-i18n="intro">Organizza documenti, faldoni, appunti e strumenti in una stanza digitale interattiva. Un archivio personale, locale e pronto da configurare.</p>
         <div class="actions">
@@ -218,25 +228,28 @@
       </section>
 
       <section class="room" aria-label="Digital archive areas">
-        <article class="zone">
-          <div class="zone-icon" aria-hidden="true">⌂</div>
-          <h2 data-i18n="deskTitle">La scrivania</h2>
-          <p data-i18n="deskText">Pratiche attive, note e strumenti che scegli tu.</p>
-        </article>
-        <article class="zone">
-          <div class="zone-icon" aria-hidden="true">▤</div>
-          <h2 data-i18n="cabinetTitle">Il mobile</h2>
-          <p data-i18n="cabinetText">Faldoni importanti, sempre a portata di mano.</p>
-        </article>
-        <article class="zone">
-          <div class="zone-icon" aria-hidden="true">▥</div>
-          <h2 data-i18n="shelfTitle">Lo scaffale</h2>
-          <p data-i18n="shelfText">Documenti da conservare e consultare nel tempo.</p>
-        </article>
+        <p class="room-kicker" data-i18n="spacesKicker">Tre spazi, il tuo archivio</p>
+        <div class="room-zones">
+          <article class="zone">
+            <div class="zone-icon" aria-hidden="true">⌂</div>
+            <h2 data-i18n="deskTitle">La scrivania</h2>
+            <p data-i18n="deskText">Pratiche attive, note e strumenti che scegli tu.</p>
+          </article>
+          <article class="zone">
+            <div class="zone-icon" aria-hidden="true">▤</div>
+            <h2 data-i18n="cabinetTitle">Il mobile</h2>
+            <p data-i18n="cabinetText">Faldoni importanti, sempre a portata di mano.</p>
+          </article>
+          <article class="zone">
+            <div class="zone-icon" aria-hidden="true">▥</div>
+            <h2 data-i18n="shelfTitle">Lo scaffale</h2>
+            <p data-i18n="shelfText">Documenti da conservare e consultare nel tempo.</p>
+          </article>
+        </div>
       </section>
 
       <section id="features">
-        <h2 class="section-heading" data-i18n="featuresTitle">Tutto in un unico spazio</h2>
+        <h2 class="section-heading" data-i18n="featuresTitle">Le funzioni integrate</h2>
         <div class="features">
           <article class="feature">
             <div class="feature-icon" aria-hidden="true">📁</div>
@@ -244,14 +257,44 @@
             <p data-i18n="featureFoldersText">Collega cartelle locali, percorsi di rete o archivi cloud.</p>
           </article>
           <article class="feature">
+            <div class="feature-icon" aria-hidden="true">📅</div>
+            <h3 data-i18n="featureAgendaTitle">Agenda e scadenze</h3>
+            <p data-i18n="featureAgendaText">Appunta impegni, manutenzioni e date da ricordare.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">✓</div>
+            <h3 data-i18n="featureTodoTitle">To-do e promemoria</h3>
+            <p data-i18n="featureTodoText">Organizza le attività quotidiane e tieni traccia delle priorità.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">📖</div>
+            <h3 data-i18n="featureReadingTitle">Lettura</h3>
+            <p data-i18n="featureReadingText">Apri libri e documenti e riprendi la lettura nella tua stanza.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">📌</div>
+            <h3 data-i18n="featureBoardTitle">Lavagna</h3>
+            <p data-i18n="featureBoardText">Collega note, immagini e idee in una lavagna interattiva.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">☕</div>
+            <h3 data-i18n="featureRelaxTitle">Relax</h3>
+            <p data-i18n="featureRelaxText">Fai una pausa nel salotto immersivo con foto e musica.</p>
+          </article>
+          <article class="feature">
             <div class="feature-icon" aria-hidden="true">⌕</div>
             <h3 data-i18n="featureSearchTitle">Ricerca e anteprime</h3>
             <p data-i18n="featureSearchText">Trova file e consulta PDF, immagini, documenti e testi.</p>
           </article>
           <article class="feature">
-            <div class="feature-icon" aria-hidden="true">✎</div>
+            <div class="feature-icon" aria-hidden="true">📄</div>
             <h3 data-i18n="featureOcrTitle">OCR e appunti</h3>
             <p data-i18n="featureOcrText">Estrai testo, crea promemoria e organizza i tuoi taccuini.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">📚</div>
+            <h3 data-i18n="featureNotebooksTitle">Taccuini e backup</h3>
+            <p data-i18n="featureNotebooksText">Raccogli appunti e conserva una copia dei tuoi dati.</p>
           </article>
         </div>
       </section>
@@ -275,18 +318,25 @@
     const translations = {
       it: {
         navFeatures: "Funzioni", navSource: "Codice sorgente", navReleases: "Release",
-        eyebrow: "OPEN SOURCE · LICENZA MIT · WINDOWS",
+        eyebrow: "OPEN SOURCE · LICENZA MIT · STILE NOCE · WINDOWS",
         title: "Il tuo archivio.<br><span>A modo tuo.</span>",
         intro: "Organizza documenti, faldoni, appunti e strumenti in una stanza digitale interattiva. Un archivio personale, locale e pronto da configurare.",
         download: "Scarica per Windows 64-bit", sourceButton: "Esplora il progetto",
         releaseNote: "Download gratuito dalla release GitHub più recente · ZIP portatile, nessun dato incluso",
+        spacesKicker: "Tre spazi, il tuo archivio",
         deskTitle: "La scrivania", deskText: "Pratiche attive, note e strumenti che scegli tu.",
         cabinetTitle: "Il mobile", cabinetText: "Faldoni importanti, sempre a portata di mano.",
         shelfTitle: "Lo scaffale", shelfText: "Documenti da conservare e consultare nel tempo.",
-        featuresTitle: "Tutto in un unico spazio",
+        featuresTitle: "Le funzioni integrate",
         featureFoldersTitle: "I tuoi faldoni", featureFoldersText: "Collega cartelle locali, percorsi di rete o archivi cloud.",
+        featureAgendaTitle: "Agenda e scadenze", featureAgendaText: "Appunta impegni, manutenzioni e date da ricordare.",
+        featureTodoTitle: "To-do e promemoria", featureTodoText: "Organizza le attività quotidiane e tieni traccia delle priorità.",
+        featureReadingTitle: "Lettura", featureReadingText: "Apri libri e documenti e riprendi la lettura nella tua stanza.",
+        featureBoardTitle: "Lavagna", featureBoardText: "Collega note, immagini e idee in una lavagna interattiva.",
+        featureRelaxTitle: "Relax", featureRelaxText: "Fai una pausa nel salotto immersivo con foto e musica.",
         featureSearchTitle: "Ricerca e anteprime", featureSearchText: "Trova file e consulta PDF, immagini, documenti e testi.",
         featureOcrTitle: "OCR e appunti", featureOcrText: "Estrai testo, crea promemoria e organizza i tuoi taccuini.",
+        featureNotebooksTitle: "Taccuini e backup", featureNotebooksText: "Raccogli appunti e conserva una copia dei tuoi dati.",
         privacyTitle: "Parte vuoto. Resta tuo.",
         privacyText: "La prima esecuzione crea un archivio pulito: nessun database, documento demo o programma esterno preconfigurato. I contenuti sono conservati localmente sul tuo computer.",
         footer: "MyDigitalArchive è un progetto open source distribuito con licenza MIT.",
@@ -294,18 +344,25 @@
       },
       en: {
         navFeatures: "Features", navSource: "Source code", navReleases: "Releases",
-        eyebrow: "OPEN SOURCE · MIT LICENSE · WINDOWS",
+        eyebrow: "OPEN SOURCE · MIT LICENSE · WALNUT THEME · WINDOWS",
         title: "Your archive.<br><span>Your way.</span>",
         intro: "Organize documents, folders, notes, and tools in an interactive digital room. A personal, local archive ready for you to set up.",
         download: "Download for Windows 64-bit", sourceButton: "Explore the project",
         releaseNote: "Free download from the latest GitHub release · Portable ZIP, no personal data included",
+        spacesKicker: "Three spaces, your archive",
         deskTitle: "The desk", deskText: "Active work, notes, and the tools you choose.",
         cabinetTitle: "The cabinet", cabinetText: "Important folders, always close at hand.",
         shelfTitle: "The shelf", shelfText: "Documents to preserve and revisit over time.",
-        featuresTitle: "Everything in one place",
+        featuresTitle: "Built-in features",
         featureFoldersTitle: "Your folders", featureFoldersText: "Connect local folders, network paths, or cloud archives.",
+        featureAgendaTitle: "Agenda and deadlines", featureAgendaText: "Keep track of appointments, maintenance, and important dates.",
+        featureTodoTitle: "To-do and reminders", featureTodoText: "Organize daily tasks and keep an eye on priorities.",
+        featureReadingTitle: "Reading", featureReadingText: "Open books and documents and pick up where you left off.",
+        featureBoardTitle: "Whiteboard", featureBoardText: "Connect notes, images, and ideas on an interactive board.",
+        featureRelaxTitle: "Relax", featureRelaxText: "Take a break in the immersive lounge with your photos and music.",
         featureSearchTitle: "Search and previews", featureSearchText: "Find files and preview PDFs, images, documents, and text.",
         featureOcrTitle: "OCR and notes", featureOcrText: "Extract text, create reminders, and organize notebooks.",
+        featureNotebooksTitle: "Notebooks and backup", featureNotebooksText: "Collect notes and keep a backup copy of your data.",
         privacyTitle: "Starts empty. Stays yours.",
         privacyText: "The first run creates a clean archive: no database, demo documents, or preconfigured external programs. Your content is stored locally on your computer.",
         footer: "MyDigitalArchive is an open-source project distributed under the MIT License.",
