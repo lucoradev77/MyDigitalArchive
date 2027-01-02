@@ -3181,3 +3181,12 @@ body.room-light-off.desk-lamp-off .desk-surface::after{background:rgba(12,13,20,
 }
 .scene-hit-target:focus-visible{outline:2px solid #e8ad4c;outline-offset:2px}
 #roomLightSwitch,#cabinetDoorLeft,#cabinetDoorRight,#btnToggleCabinet{pointer-events:none}
+
+/* Etichetta leggibile nella ricerca con il tema chiaro. */
+body[data-theme="chiaro"] #homeModal .sheet-head .pill {
+  background:#dce7f1;
+  color:#25476c;
+}
+body[data-theme="chiaro"] #homeModal .muted-hint {
+  color:#574b40;
+}

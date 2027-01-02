@@ -175,11 +175,22 @@
   }
 
   // ==================== ROOM CAMERA & PARALLAX ====================
+  function updateDeskModeSwitch() {
+    const button = $("deskModeSwitch");
+    if (!button) return;
+    const mode = state.deskHidden ? "hidden" : state.view === "scrivania" ? "expanded" : "compact";
+    const labels = {compact:"Compatta", expanded:"Espansa", hidden:"Nascosta"};
+    const next = {compact:"Espandi la scrivania", expanded:"Nascondi la scrivania", hidden:"Mostra la scrivania compatta"};
+    button.dataset.mode = mode;
+    button.querySelector(".desk-mode-label").textContent = labels[mode];
+    button.title = next[mode];
+    button.setAttribute("aria-label", labels[mode] + ". " + next[mode]);
+  }
+
   function setDeskHidden(hidden) {
     state.deskHidden = Boolean(hidden);
     document.body.dataset.deskHidden = state.deskHidden ? "true" : "false";
-    const lbl = $("btnToggleDeskLabel");
-    if (lbl) lbl.textContent = state.deskHidden ? "Mostra" : "Nascondi";
+    updateDeskModeSwitch();
   }
 
   function setView(view) {
@@ -2048,7 +2059,17 @@
     document.querySelectorAll(".theme-dot").forEach((dot) => {
       dot.addEventListener("click", () => applyTheme(dot.dataset.themeSet));
     });
-    $("btnToggleDesk").addEventListener("click", () => setDeskHidden(!state.deskHidden));
+    $("deskModeSwitch").addEventListener("click", () => {
+      if (state.deskHidden) {
+        setView("room");
+      } else if (state.view === "scrivania") {
+        setView("room");
+        setDeskHidden(true);
+      } else {
+        setView("scrivania");
+      }
+    });
+    updateDeskModeSwitch();
     $("btnToggleFullscreen").addEventListener("click", toggleFullscreen);
 
     // Windows Calculator gadget

@@ -133,3 +133,54 @@ body[data-view="destra"] #btnGoLeft{display:none}
 .relax-hearth-column .relax-youtube{margin-top:22px}
 .relax-return{display:block;width:100%;margin-top:8px;padding:8px;border:1px solid #a17b48;border-radius:9px;background:#30231b;color:#f5dfbd;cursor:pointer;font:600 13px system-ui,sans-serif}
 .relax-return:hover,.relax-return:focus-visible{border-color:#ffd194;background:#60402b}
+
+/* Nel salotto Relax la navigazione è disponibile nel pannello centrale. */
+body[data-view="destra"] .hud-top {display:none}
+
+/* Salotto a tutta finestra. */
+body[data-view="destra"] .wing-right {
+  padding:0;
+  overflow-y:auto;
+  background:#392c24;
+  box-shadow:none;
+}
+body[data-view="destra"] .wing-right .right-inner {
+  width:100%;
+  max-width:none;
+  min-height:100%;
+  gap:0;
+}
+body[data-view="destra"] .relax-studio {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  box-sizing:border-box;
+  width:100%;
+  min-height:100%;
+  padding:clamp(16px,2.2vw,40px);
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+body[data-view="destra"] .relax-room-view {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+body[data-view="destra"] .relax-scene {
+  align-items:start;
+}
+body[data-view="destra"] .relax-room-view .sofa-scene {
+  margin-top:auto;
+  padding-top:clamp(16px,3vh,40px);
+  padding-bottom:clamp(8px,2vh,24px);
+  background:linear-gradient(180deg,transparent 0 30%,#76533a55 31%,#3b291e 100%);
+}
+body[data-view="destra"] .wing-floor-strip,
+body[data-view="destra"] .help-fab {display:none!important}
+@media(min-width:851px) {
+  body[data-view="destra"] .relax-scene .main-frame {
+    max-height:52vh;
+  }
+}

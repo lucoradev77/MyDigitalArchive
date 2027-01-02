@@ -1,5 +1,5 @@
 .room-chair,.room-shredder{position:absolute;z-index:6;transition:bottom .52s var(--ease-cinematic),opacity .4s,transform .52s var(--ease-cinematic)}
-.room-chair{position:fixed;z-index:12;left:1.6%;bottom:22%;width:clamp(85px,12vw,205px);height:auto;pointer-events:none;filter:drop-shadow(0 8px 8px #0005);clip-path:inset(0 0 13vh 0)}
+.room-chair{position:fixed;z-index:12;left:calc(1.6% + 35px);bottom:22%;width:clamp(85px,12vw,205px);height:auto;pointer-events:none;filter:drop-shadow(0 8px 8px #0005);clip-path:inset(0 0 13vh 0)}
 .room-chair svg,.room-shredder svg{display:block;width:100%;height:auto}
 body[data-desk-hidden="true"] .room-chair{bottom:5%;clip-path:none}
 body[data-view="scrivania"] .room-chair{opacity:0}
@@ -105,3 +105,85 @@ body .wall-back .room-light-switch {margin-left:0; right:calc(6.7% - 18px)}
   .hud-top .hud-nav {width:100%; border-radius:18px}
   .hud-top .hud-nav .hud-btn {flex-shrink:0}
 }
+
+/* Accesso all'editor Markdown sulla scrivania. */
+.desk-md-link {
+  display:none;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  box-sizing:border-box;
+  padding:12px;
+  border:1px solid #aa804c77;
+  border-radius:12px;
+  background:#20150ed9;
+  color:#eed8ae;
+  text-align:left;
+  cursor:pointer;
+}
+body[data-view="scrivania"] .desk-md-link {display:flex}
+.desk-md-link .desk-md-icon {
+  display:grid;
+  place-items:center;
+  width:38px;
+  height:38px;
+  flex:none;
+  border:1px solid #a87b38;
+  border-radius:8px;
+  background:#392a1b;
+  color:#f3d28a;
+  font-weight:800;
+}
+.desk-md-link strong,.desk-md-link small {display:block}
+.desk-md-link small {margin-top:3px;color:#cdbb9e}
+.desk-md-link:hover,.desk-md-link:focus-visible {border-color:#e4b85e;outline:2px solid #d6a559;outline-offset:2px}
+
+/* Comando della scrivania sotto la lampada. */
+.desk-mode-switch {
+  display:none;
+  position:fixed;
+  z-index:25;
+  left:12px;
+  bottom:calc(35vh - 162px);
+  width:58px;
+  padding:4px;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  border:0;
+  background:transparent;
+  color:#e7c68e;
+  cursor:pointer;
+  transition:bottom .58s var(--ease-cinematic);
+}
+body[data-view="room"] .desk-mode-switch,
+body[data-view="scrivania"] .desk-mode-switch {display:flex}
+body[data-view="scrivania"] .desk-mode-switch {bottom:calc(76vh - 162px)}
+body[data-desk-hidden="true"] .desk-mode-switch {bottom:14px}
+.desk-mode-rocker {
+  width:32px;
+  height:39px;
+  display:grid;
+  place-items:center;
+  border:2px solid #a87b38;
+  border-radius:6px;
+  background:linear-gradient(145deg,#493425,#241910);
+  box-shadow:0 3px 6px #0007;
+}
+.desk-mode-rocker i {
+  width:17px;
+  height:26px;
+  border-radius:3px;
+  background:linear-gradient(#f3d28f,#a97b32);
+  box-shadow:inset 0 -4px 0 #805a26;
+}
+.desk-mode-switch[data-mode="expanded"] .desk-mode-rocker i {transform:rotate(180deg)}
+.desk-mode-switch[data-mode="hidden"] .desk-mode-rocker i {background:#81705a;box-shadow:none}
+.desk-mode-label {font:600 10px system-ui,sans-serif}
+.desk-mode-switch:hover .desk-mode-rocker,
+.desk-mode-switch:focus-visible .desk-mode-rocker {outline:2px solid #e4b85e;outline-offset:2px}
+@media(prefers-reduced-motion:reduce) {.desk-mode-switch {transition:none}}
+
+/* Le due zone restano accessibili dalla barra superiore. */
+.scaffale > .plaque-group,
+.mobile-cabinet > .plaque-group {visibility:hidden;pointer-events:none}
