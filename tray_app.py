@@ -107,7 +107,7 @@ def run_tray(app, url, open_browser=None, start_in_tray=False):
         desktop_api = DesktopApi()
         window = webview.create_window("MyDigitalArchive — La tua Stanza Archivio", url,
                                        width=1280, height=800, maximized=False,
-                                       resizable=False, fullscreen=False, js_api=desktop_api)
+                                       resizable=True, fullscreen=False, js_api=desktop_api)
         desktop_api._window = window
 
         def fit_to_work_area():

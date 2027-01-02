@@ -1217,7 +1217,7 @@ body[data-view="scrivania"] .desk-todo,
 body[data-view="room"]:not([data-desk-hidden="true"]) .desk-todo {
   display: flex;
   position: absolute;
-  left: 38px;
+  left: 22px;
   top: 170px;
   width: 70px;
   max-height: calc(100% - 180px);
