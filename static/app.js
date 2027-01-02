@@ -175,6 +175,7 @@
   }
 
   // ==================== ROOM CAMERA & PARALLAX ====================
+  let deskWasReduced = false;
   function updateDeskModeSwitch() {
     const button = $("deskModeSwitch");
     if (!button) return;
@@ -183,8 +184,16 @@
     const next = {compact:"Espandi la scrivania", expanded:"Nascondi la scrivania", hidden:"Mostra la scrivania compatta"};
     button.dataset.mode = mode;
     button.querySelector(".desk-mode-label").textContent = labels[mode];
-    button.title = next[mode];
-    button.setAttribute("aria-label", labels[mode] + ". " + next[mode]);
+    const left = $("deskModeLeft");
+    const right = $("deskModeRight");
+    if (left && right) {
+      left.textContent = mode === "expanded" ? "↓" : "↑";
+      left.title = mode === "expanded" ? "Riduci scrivania" : mode === "hidden" ? "Mostra scrivania" : deskWasReduced ? "Nascondi scrivania" : "Espandi scrivania";
+      if (mode === "compact" && deskWasReduced) left.textContent = "↓";
+      left.setAttribute("aria-label", left.title);
+      right.title = "Nascondi scrivania";
+      right.setAttribute("aria-label", right.title);
+    }
   }
 
   function setDeskHidden(hidden) {
@@ -2245,16 +2254,29 @@
     document.querySelectorAll(".theme-dot").forEach((dot) => {
       dot.addEventListener("click", () => applyTheme(dot.dataset.themeSet));
     });
-    $("deskModeSwitch").addEventListener("click", () => {
+    $("deskModeLeft").onclick = () => {
       if (state.deskHidden) {
+        deskWasReduced = false;
         setView("room");
       } else if (state.view === "scrivania") {
+        deskWasReduced = true;
         setView("room");
+      } else if (deskWasReduced) {
+        deskWasReduced = false;
         setDeskHidden(true);
       } else {
         setView("scrivania");
       }
-    });
+      updateDeskModeSwitch();
+    };
+    $("deskModeRight").onclick = () => {
+      if (!state.deskHidden) {
+        if (state.view === "scrivania") setView("room");
+        setDeskHidden(true);
+      }
+      deskWasReduced = false;
+      updateDeskModeSwitch();
+    };
     updateDeskModeSwitch();
     $("btnToggleFullscreen").addEventListener("click", toggleFullscreen);
 
@@ -2280,10 +2302,33 @@
         } catch (err) { $("radioStatus").textContent = err.message; }
       };
     });
+    const exitDialog = $("exitChoiceDialog");
+    const exitError = $("exitChoiceError");
+    $("cancelExitChoice").onclick = () => exitDialog.close();
+    async function performExitChoice(method) {
+      exitError.hidden = true;
+      const buttons = exitDialog.querySelectorAll("button");
+      buttons.forEach(button => { button.disabled = true; });
+      try {
+        await window.pywebview.api[method]();
+        exitDialog.close();
+      } catch {
+        exitError.textContent = "Impossibile completare l’operazione. Riprova.";
+        exitError.hidden = false;
+      } finally {
+        buttons.forEach(button => { button.disabled = false; });
+      }
+    }
+    $("minimizeExitChoice").onclick = () => performExitChoice("minimize_to_tray");
+    $("confirmExitChoice").onclick = () => performExitChoice("exit_app");
     const enableDesktopExit = () => {
       if (!window.pywebview?.api?.exit_app) return;
       $("exitDesktopApp").hidden = false;
-      $("exitDesktopApp").onclick = () => window.pywebview.api.exit_app();
+      $("minimizeExitChoice").hidden = !window.pywebview.api.minimize_to_tray;
+      $("exitDesktopApp").onclick = () => {
+        exitError.hidden = true;
+        exitDialog.showModal();
+      };
     };
     window.addEventListener("pywebviewready", enableDesktopExit);
     enableDesktopExit();

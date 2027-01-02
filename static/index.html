@@ -7,9 +7,9 @@
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
   <link rel="stylesheet" href="/static/notebooks.css">
   <link rel="stylesheet" href="/static/backup.css">
-  <link rel="stylesheet" href="/static/styles.css?v=31" />
+  <link rel="stylesheet" href="/static/styles.css?v=35" />
   <link rel="stylesheet" href="/static/rooms.css?v=31" />
-<link rel="stylesheet" href="/static/room-furnishings.css?v=20" />
+<link rel="stylesheet" href="/static/room-furnishings.css?v=29" />
   <link rel="stylesheet" href="/static/paper-agenda.css?v=1" />
 <link rel="stylesheet" href="/static/connections.css?v=2" />
 <link rel="stylesheet" href="/static/relax.css?v=9" />
@@ -70,10 +70,7 @@
     </nav>
 
     <div class="hud-actions">
-      <button class="hud-action-btn" type="button" id="openAppearance" title="Scegli tema e materiali" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1a2.5 2.5 0 0 0 1.8-4.3 1.6 1.6 0 0 1 1.2-2.7h1a4 4 0 0 0 4-4c0-4-4-7-9-7Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="6.8" r="1"/><circle cx="15.5" cy="8" r="1"/></svg>
-        <span>Aspetto</span>
-      </button>
+
 
       <button class="hud-action-btn icon-only" id="btnToggleFullscreen" title="Schermo intero (F11)">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -87,7 +84,11 @@
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
         <span>Nuovo faldone</span>
       </button>
-      <button class="hud-action-btn app-exit" id="exitDesktopApp" type="button" title="Chiudi l’app" hidden>Uscita</button>
+      <button class="hud-action-btn" type="button" id="openAppearance" title="Scegli tema e materiali" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1a2.5 2.5 0 0 0 1.8-4.3 1.6 1.6 0 0 1 1.2-2.7h1a4 4 0 0 0 4-4c0-4-4-7-9-7Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="6.8" r="1"/><circle cx="15.5" cy="8" r="1"/></svg>
+        <span>Aspetto</span>
+      </button>
+      <button class="hud-action-btn app-exit" id="exitDesktopApp" type="button" title="Chiudi l’app" aria-label="Chiudi l’app" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M9 12h12m-5-5 5 5-5 5"/></svg></button>
     </div>
   </header>
 
@@ -130,7 +131,7 @@
           </button>
 
           <!-- Wall decorative window (left) — dynamically colored by time of day -->
-          <div class="studio-window" id="studioWindow" title="Finestra">
+<div class="studio-window" id="studioWindow" title="Finestra">
             <div class="window-glass">
               <div class="window-celestial" aria-hidden="true"></div>
               <div class="window-stars" aria-hidden="true"></div>
@@ -138,6 +139,26 @@
               <div class="window-mullion-h"></div>
             </div>
             <div class="window-sill"></div>
+          </div>
+
+          <div class="wall-sconce" aria-hidden="true">
+            <div class="sconce-glow"></div>
+            <svg viewBox="0 0 110 112" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="sconceBrass" x2="1" y2="1"><stop stop-color="#f6d891"/><stop offset=".35" stop-color="#b8873e"/><stop offset=".65" stop-color="#765020"/><stop offset="1" stop-color="#d5aa62"/></linearGradient>
+                <linearGradient id="sconceShade" x2="1" y2=".6"><stop stop-color="#fff1c5"/><stop offset=".38" stop-color="#e4ba74"/><stop offset="1" stop-color="#95602c"/></linearGradient>
+                <radialGradient id="sconceBulb"><stop stop-color="#fffbe0"/><stop offset="1" stop-color="#ffc56c"/></radialGradient>
+              </defs>
+              <ellipse cx="55" cy="83" rx="32" ry="7" fill="#553418" opacity=".22"/>
+              <ellipse cx="55" cy="53" rx="16" ry="24" fill="url(#sconceBrass)" stroke="#65461f" stroke-width="2"/>
+              <ellipse cx="55" cy="53" rx="11" ry="18" fill="none" stroke="#f1ca80" opacity=".65"/>
+              <path d="M56 59c23 8 25-8 18-17l-15-9" fill="none" stroke="#64441f" stroke-width="8" stroke-linecap="round"/>
+              <path d="M56 57c23 8 24-7 16-15l-14-9" fill="none" stroke="url(#sconceBrass)" stroke-width="5" stroke-linecap="round"/>
+              <path d="M48 22q7-6 14 0l17 30q-23 9-48 0z" fill="url(#sconceShade)" stroke="#8d632f" stroke-width="2"/>
+              <path d="M48 24L38 50m16-27-4 28m9-27 8 26" stroke="#fff1c3" stroke-width="1.5" opacity=".5"/>
+              <ellipse class="sconce-bulb" cx="55" cy="53" rx="23" ry="5" fill="url(#sconceBulb)" stroke="#ac7839" stroke-width="1.5"/>
+              <path d="M47 22q8-5 16 0" fill="none" stroke="url(#sconceBrass)" stroke-width="4" stroke-linecap="round"/>
+            </svg>
           </div>
 
           <!-- Framed Home / Index Board on the wall -->
@@ -329,10 +350,13 @@
       </div>
     </div>
 
-    <button type="button" class="desk-mode-switch" id="deskModeSwitch" title="Espandi la scrivania">
-      <span class="desk-mode-rocker" aria-hidden="true"><i></i></span>
+    <div class="desk-mode-switch" id="deskModeSwitch" role="group" aria-label="Controlli scrivania">
+      <div class="desk-mode-rocker">
+        <button type="button" id="deskModeLeft" aria-label="Espandi o riduci la scrivania">↕</button>
+        <button type="button" id="deskModeRight" aria-label="Nascondi la scrivania">↓</button>
+      </div>
       <span class="desk-mode-label">Compatta</span>
-    </button>
+    </div>
 
     <!-- ===== FOREGROUND: LA SCRIVANIA (In corso) — Outside preserve-3d so floor NEVER clips it! ===== -->
     <section class="furniture desk-surface" id="zoneScrivania" aria-label="Scrivania pratiche in corso">
@@ -519,7 +543,7 @@
                 <line x1="8" y1="38" x2="42" y2="38" stroke="#b59535" stroke-width="1.6" stroke-linecap="round"/>
               </g>
               <!-- Wooden Ruler angled -->
-              <g transform="translate(18, 96) rotate(-7)">
+              <g transform="translate(18, 102)">
                 <rect x="0" y="0" width="128" height="16" rx="2.5" fill="#c99a5b" stroke="#8a6232" stroke-width="1"/>
                 <path d="M10 0v5M20 0v3M30 0v5M40 0v3M50 0v5M60 0v3M70 0v5M80 0v3M90 0v5M100 0v3M110 0v5M120 0v3" stroke="#61421d" stroke-width="1.2"/>
               </g>
@@ -564,7 +588,17 @@
               <g transform="translate(134, 58) rotate(-35)">
                 <path d="M6 2 v18 a4 4 0 0 0 8 0 v-16 a2.5 2.5 0 0 0 -5 0 v13" fill="none" stroke="#d4a459" stroke-width="2" stroke-linecap="round"/>
               </g>
-            </svg>
+            <g transform="translate(105 91)" stroke="#4b3022" stroke-width="1.5" stroke-linejoin="round">
+                <path d="M2 20h60l3 5H0z" fill="#50392c"/>
+                <path d="M8 16l47-10 5 5-49 10z" fill="#ad7447"/>
+                <path d="M8 15l45-11 5 3-46 12z" fill="#c99562"/>
+                <circle cx="9" cy="19" r="3" fill="#d0a76d"/>
+              </g>
+              <g fill="none" stroke="#c1c5c8" stroke-width="2.2" stroke-linecap="round">
+                <path d="M143 67v18a4 4 0 0 0 8 0V70a2.5 2.5 0 0 0-5 0v12" transform="rotate(18 147 78)"/>
+                <path d="M151 80v16a4 4 0 0 0 8 0V83a2.5 2.5 0 0 0-5 0v10" transform="rotate(-20 155 90)"/>
+              </g>
+              </svg>
           </div>
         </div>
 
@@ -807,7 +841,7 @@
             </defs>
             <ellipse cx="55" cy="122" rx="43" ry="5" fill="#180f0a" opacity=".45"/>
             <path d="M20 42h70l-7 70q-1 6-7 7H34q-6-1-7-7z" fill="url(#shredderBody)" stroke="#20252a" stroke-width="2"/>
-            <rect x="34" y="58" width="43" height="43" rx="6" fill="#20282e" stroke="#69747a"/>
+            <path d="M75 48h14l-7 64-9 5z" fill="#141b20" opacity=".65"/><path d="M24 50l5 56" stroke="#a3aeb1" stroke-width="2" opacity=".4"/><path d="M32 113q22 5 46 0" fill="none" stroke="#718086" stroke-width="2" opacity=".55"/><rect x="34" y="58" width="43" height="43" rx="6" fill="#20282e" stroke="#69747a"/>
             <path d="M39 70l3 15 4-10 4 17 4-22 4 17 5-12 5 14 4-20" fill="none" stroke="#b0a28b" stroke-width="2" opacity=".7"/>
             <path d="M14 32l11-8h66l7 8v15H14z" fill="url(#shredderTop)" stroke="#30373c" stroke-width="2"/>
             <rect x="27" y="29" width="54" height="4" rx="2" fill="#1e2529"/>
@@ -817,7 +851,32 @@
           </svg>
           <span>Cestino</span>
         </button>
-<div class="room-chair" aria-hidden="true">
+<button type="button" class="room-newspaper" id="openNewsstand" aria-haspopup="dialog" title="Apri il giornale e i siti di notizie">
+          <svg viewBox="0 0 124 86" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 18L108 8l8 62-98 12z" fill="#9d896b" stroke="#67533b" stroke-width="2"/>
+            <path d="M8 12l96-8 9 61-98 12z" fill="#e1cfaa" stroke="#806b4e" stroke-width="2"/>
+            <path d="M5 8l96-6 10 60-98 12z" fill="#f3e7c9" stroke="#8c7657" stroke-width="2"/>
+            <g transform="translate(12 13) rotate(-5)">
+              <text x="0" y="12" font-family="Georgia,serif" font-size="16" font-weight="bold" fill="#443725">NOTIZIE</text>
+              <path d="M0 16h82M0 20h82" stroke="#756349" stroke-width="1.5"/>
+              <rect x="0" y="24" width="30" height="19" fill="#b4a488"/>
+              <path d="M1 40l9-10 7 6 6-8 7 12z" fill="#796f5b"/>
+              <path d="M35 25h45m-45 5h45m-45 5h45m-45 5h34M0 48h80M0 52h80" stroke="#8e7c60" stroke-width="1.6"/>
+            </g>
+          </svg><svg class="news-table" viewBox="0 0 124 78" aria-hidden="true">
+            <defs>
+              <linearGradient id="newsWood" x2="0" y2="1"><stop stop-color="#b38459"/><stop offset="1" stop-color="#563722"/></linearGradient>
+              <linearGradient id="newsLeg" x2="1" y2="0"><stop stop-color="#49301e"/><stop offset=".5" stop-color="#966640"/><stop offset="1" stop-color="#4d3020"/></linearGradient>
+            </defs>
+            <ellipse cx="62" cy="72" rx="50" ry="5" fill="#21140d" opacity=".45"/>
+            <path d="M22 18l7 49 9 2-3-50m53 0-3 50 9-2 7-49" fill="url(#newsLeg)" stroke="#4b3020" stroke-width="2"/>
+            <path d="M34 49h53v6H35z" fill="#725037" stroke="#4b3020"/>
+            <path d="M9 10L24 2h79l13 8-7 11H15z" fill="url(#newsWood)" stroke="#573a24" stroke-width="2"/>
+            <path d="M10 10h105l-6 7H16z" fill="#805437"/>
+            <path d="M16 10h94" stroke="#d3a376" stroke-width="2" opacity=".7"/>
+          </svg>
+        </button>
+        <div class="room-chair" aria-hidden="true">
           <svg viewBox="0 0 180 260" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="chairLeather" x2="1" y2="1"><stop stop-color="#98684c"/><stop offset=".45" stop-color="#64432f"/><stop offset="1" stop-color="#33251e"/></linearGradient>
@@ -1591,6 +1650,26 @@
     </div>
   </dialog>
 
+  <dialog id="newsstandDialog" class="newsstand-dialog" aria-labelledby="newsstandTitle">
+    <header><h2 id="newsstandTitle">Il giornale</h2><button type="button" id="closeNewsstand" class="newsstand-close" aria-label="Chiudi">✕</button></header>
+    <p>Apri un sito di notizie nel browser.</p>
+    <div id="newsstandLinks" class="newsstand-links"></div>
+    <button type="button" id="editNewsstand" class="btn">Gestisci siti</button>
+    <form id="newsstandForm" hidden>
+      <label>Nome del sito <input id="newsstandName" maxlength="60" required placeholder="Es. MSN"></label>
+      <label>Indirizzo <input id="newsstandUrl" type="url" required placeholder="https://www.msn.com/"></label>
+      <div class="newsstand-form-actions"><button type="submit" class="btn primary" id="saveNewsstand">Aggiungi sito</button><button type="button" class="btn" id="cancelNewsEdit">Annulla modifica</button></div>
+    </form>
+    <p id="newsstandStatus" role="status"></p>
+  </dialog>
+
+  <dialog id="exitChoiceDialog" class="exit-choice-dialog" aria-labelledby="exitChoiceTitle" aria-describedby="exitChoiceDescription">
+    <h2 id="exitChoiceTitle">Uscire da My Digital Archive?</h2>
+    <p id="exitChoiceDescription">Puoi chiudere l’app oppure lasciarla attiva nell’area di notifica di Windows.</p>
+    <p id="exitChoiceError" role="alert" hidden></p>
+    <div class="exit-choice-actions"><button type="button" class="btn" id="cancelExitChoice" autofocus>Annulla</button><button type="button" class="btn" id="minimizeExitChoice">Riduci nell’area di notifica</button><button type="button" class="btn exit-choice-close" id="confirmExitChoice">Chiudi app</button></div>
+  </dialog>
+
   <dialog id="paperAgendaDialog" class="paper-agenda-dialog">
     <header><span>✦ Agenda personale</span><button type="button" id="closePaperAgenda" aria-label="Chiudi agenda">✕</button></header>
     <div class="paper-page">
@@ -1608,7 +1687,7 @@
   <!-- Toast notifications -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-<script src="/static/app.js?v=52"></script>
+<script src="/static/app.js?v=56"></script>
 <script src="/static/shelf-timer.js?v=2"></script>
 <script src="/static/code-generator.js?v=1"></script>
   <script src="/static/connections.js?v=1"></script>
@@ -1674,6 +1753,8 @@
   </dialog>
   <link rel="stylesheet" href="/static/appearance.css?v=2">
   <script src="/static/appearance.js?v=2"></script>
+  <link rel="stylesheet" href="/static/newsstand.css?v=5">
+  <script src="/static/newsstand.js?v=1"></script>
 </body>
 </html>
 
