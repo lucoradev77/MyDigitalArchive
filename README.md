@@ -46,6 +46,8 @@ Su Windows, con Python 3.11–3.14 a 64 bit:
 
 Lo ZIP viene creato in `dist\MyDigitalArchive-Windows-x64.zip`. Anche GitHub Actions lo genera e lo allega automaticamente quando viene pubblicato un tag `v*` (ad esempio `v1.0.0`).
 
+L’app controlla periodicamente l’ultima release pubblica GitHub. Il pulsante `?` evidenzia le nuove versioni e apre la pagina di download. Il download e l’installazione restano manuali. Per le build locali, aggiorna il file `VERSION` prima della compilazione. Le build GitHub da tag usano automaticamente il numero del tag.
+
 ## Sito e licenza
 
 Il sito bilingue di download è in [`docs/`](docs/); per abilitarlo seleziona **Settings → Pages → GitHub Actions**. Vedi [README in English](README.en.md) per la versione inglese.

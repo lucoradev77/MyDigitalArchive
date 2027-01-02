@@ -69,12 +69,67 @@ def run_tray(app, url, open_browser=None, start_in_tray=False):
                     return False
                 self._window.toggle_fullscreen()
                 self._fullscreen = not self._fullscreen
+                if not self._fullscreen:
+                    fit_to_work_area()
                 return self._fullscreen
+
+            def copy_code_image(self, png_base64):
+                from System import Action, Convert
+                from System.Drawing import Bitmap, Image as DrawingImage
+                from System.IO import MemoryStream
+                from System.Windows.Forms import Clipboard
+
+                native = self._window.native
+                if native is None:
+                    raise RuntimeError("Finestra desktop non disponibile.")
+
+                def copy_image():
+                    stream = MemoryStream(Convert.FromBase64String(png_base64))
+                    try:
+                        image = DrawingImage.FromStream(stream)
+                        try:
+                            bitmap = Bitmap(image)
+                            try:
+                                Clipboard.SetImage(bitmap)
+                            finally:
+                                bitmap.Dispose()
+                        finally:
+                            image.Dispose()
+                    finally:
+                        stream.Dispose()
+
+                if native.InvokeRequired:
+                    native.Invoke(Action(copy_image))
+                else:
+                    copy_image()
+                return True
 
         desktop_api = DesktopApi()
         window = webview.create_window("MyDigitalArchive — La tua Stanza Archivio", url,
-                                       width=1280, height=800, maximized=True, js_api=desktop_api)
+                                       width=1280, height=800, maximized=False,
+                                       resizable=False, fullscreen=False, js_api=desktop_api)
         desktop_api._window = window
+
+        def fit_to_work_area():
+            """Massimizza nell'area di lavoro del monitor, lasciando titolo e barra Windows."""
+            from System import Action
+            from System.Windows.Forms import Screen, FormWindowState
+
+            native = window.native
+            if native is None:
+                return
+
+            def apply_bounds():
+                area = Screen.FromHandle(native.Handle).WorkingArea
+                native.MaximizedBounds = area
+                native.WindowState = FormWindowState.Maximized
+
+            if native.InvokeRequired:
+                native.Invoke(Action(apply_bounds))
+            else:
+                apply_bounds()
+
+        window.events.shown += fit_to_work_area
         def ui_signature():
             return tuple((str(p), p.stat().st_mtime_ns) for p in sorted(bundle_dir.joinpath("static").rglob("*"))
                          if p.is_file() and p.suffix.lower() in {".html", ".css", ".js"})

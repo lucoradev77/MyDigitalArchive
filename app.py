@@ -56,6 +56,7 @@ else:
     BUNDLE_DIR = APP_DIR
 
 STATIC_DIR = BUNDLE_DIR / "static"
+
 DB_PATH = APP_DIR / "archivio.sqlite3"
 SETTINGS_PATH = APP_DIR / "settings.json"
 USER_ASSETS_DIR = APP_DIR / "user_assets"
@@ -187,10 +188,16 @@ ALLOWED_ZONES = {"scrivania", "mobile", "scaffale", "archivio"}
 ALLOWED_LOCATION_TYPES = {"local", "network", "cloud"}
 
 app = Flask(__name__, static_folder=str(STATIC_DIR), static_url_path="/static")
+
+
+@app.get("/api/release-status")
+def api_release_status():
+    from release_info import release_status
+    return jsonify(release_status(BUNDLE_DIR))
 app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024  # 100 MB upload limit for OCR
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
 
-WALL_PHOTO_SLOTS = {"desk", "right_main", "right_1", "right_2", "right_3"}
+WALL_PHOTO_SLOTS = {"desk", "right_main", "right_1", "right_2", "right_3", "artwork"}
 
 
 @app.after_request
@@ -1415,6 +1422,40 @@ def api_browse_folder():
 
 
 # ---------------------------------------------------------------------------
+@app.post("/api/code-generator")
+def api_code_generator():
+    data = request.get_json(silent=True) or {}
+    kind = data.get("type")
+    value = data.get("value")
+    if not isinstance(value, str) or not value.strip() or len(value) > 2000:
+        return jsonify({"error": "Inserisci un contenuto da 1 a 2000 caratteri."}), 400
+    try:
+        output = io.BytesIO()
+        if kind == "qr":
+            import qrcode
+            image = qrcode.make(value)
+            image.save(output, format="PNG")
+        elif kind in {"code128", "ean13"}:
+            import barcode
+            from barcode.writer import ImageWriter
+            if kind == "code128" and not all(32 <= ord(c) <= 126 for c in value):
+                raise ValueError("Code 128 richiede caratteri ASCII stampabili.")
+            if kind == "code128" and len(value) > 80:
+                raise ValueError("Code 128 supporta fino a 80 caratteri in questo generatore.")
+            if kind == "ean13" and (not value.isascii() or not value.isdigit() or len(value) not in (12, 13)):
+                raise ValueError("EAN-13 richiede 12 o 13 cifre.")
+            code = barcode.get(kind, value, writer=ImageWriter())
+            if kind == "ean13" and len(value) == 13 and code.get_fullcode() != value:
+                raise ValueError("La cifra di controllo EAN-13 non è valida.")
+            code.write(output, options={"module_width": 0.35, "module_height": 18, "quiet_zone": 6})
+        else:
+            return jsonify({"error": "Tipo di codice non valido."}), 400
+        output.seek(0)
+        return send_file(output, mimetype="image/png")
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
 # Routes: OCR & Conversion
 # ---------------------------------------------------------------------------
 

@@ -165,7 +165,7 @@
     if (zone === "archivio") return "Solo Archivio globale";
     if (zone === "scrivania") return "Scrivania · In corso";
     if (zone === "mobile") return "Mobile · In evidenza";
-    return "Scaffale · Da conservare";
+    return "Scaffale";
   }
 
   function locLabel(type, provider) {
@@ -321,7 +321,7 @@
     let curY = 0;
 
     window.addEventListener("mousemove", (e) => {
-      if (e.target.closest?.("#wallDeadlineCalendar, #roomLightSwitch, .cabinet-body, .scene-hit-target")) {
+      if (e.target.closest?.("#wallDeadlineCalendar, #roomLightSwitch, .cabinet-body, .wall-artwork, .artwork-screen-controls, .shelf-timer-clock, .scene-hit-target")) {
         targetX = curX;
         targetY = curY;
         return;
@@ -411,8 +411,44 @@
   function createSpineElement(binder) {
     const btn = document.createElement("button");
     btn.className = "binder-spine";
+    btn.dataset.binderId = String(binder.id);
+    if (["scaffale", "mobile"].includes(binder.zone)) {
+      btn.draggable = true;
+      btn.addEventListener("dragstart", event => {
+        event.dataTransfer.setData("text/plain", String(binder.id));
+        event.dataTransfer.effectAllowed = "move";
+        btn.classList.add("spine-dragging");
+      });
+      btn.addEventListener("dragend", () => {
+        btn.classList.remove("spine-dragging");
+        document.querySelectorAll(".shelf-drop-active").forEach(row => row.classList.remove("shelf-drop-active"));
+      });
+    }
     btn.style.setProperty("--binder-color", binder.color || "#7b3f2a");
-    btn.title = `${binder.name} — ${locLabel(binder.location_type, binder.cloud_provider)}${binder.path ? `\n${binder.path}` : ""}`;
+    btn.setAttribute("aria-label", binder.name);
+    const showTitle = () => {
+      let tip = document.getElementById("spineTooltip");
+      if (!tip) {
+        tip = document.createElement("div");
+        tip.id = "spineTooltip";
+        tip.className = "spine-tooltip";
+        tip.setAttribute("aria-hidden", "true");
+        document.body.appendChild(tip);
+      }
+      tip.textContent = binder.name;
+      const rect = btn.getBoundingClientRect();
+      tip.hidden = false;
+      tip.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - tip.offsetWidth - 8)) + "px";
+      tip.style.top = Math.max(8, rect.top - tip.offsetHeight - 8) + "px";
+    };
+    const hideTitle = () => {
+      const tip = document.getElementById("spineTooltip");
+      if (tip) tip.hidden = true;
+    };
+    btn.addEventListener("mouseenter", showTitle);
+    btn.addEventListener("mouseleave", hideTitle);
+    btn.addEventListener("focus", showTitle);
+    btn.addEventListener("blur", hideTitle);
     const tag = binder.label || (binder.location_type === "cloud" ? "CLOUD" : binder.location_type === "network" ? "RETE" : "DOC");
     btn.innerHTML = `
       <span class="spine-label-box">${escapeHtml(tag)}</span>
@@ -421,7 +457,12 @@
     `;
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      openBinderModal(binder);
+      hideTitle();
+      if (state.view === "room" && ["scaffale", "mobile"].includes(binder.zone)) {
+        setView(binder.zone);
+      } else {
+        openBinderModal(binder);
+      }
     });
     return btn;
   }
@@ -512,6 +553,128 @@
     calendar.title = "To-Do · " + label + " · Apri Agenda";
   }
 
+  let cabinetShelfCount = 1;
+  try { cabinetShelfCount = localStorage.getItem("archive_cabinet_shelves") === "2" ? 2 : 1; } catch {}
+
+  function shelfLayout(zone, count) {
+    const rows = Array.from({length: count}, () => []);
+    const binders = state.binders.filter(b => b.zone === zone);
+    const remaining = new Map(binders.map(b => [String(b.id), b]));
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem("archive_shelf_layout_" + zone) || "[]"); } catch {}
+    if (Array.isArray(saved)) saved.forEach((ids, index) => {
+      if (!Array.isArray(ids)) return;
+      ids.forEach(id => {
+        const binder = remaining.get(String(id));
+        if (!binder) return;
+        rows[index % count].push(binder);
+        remaining.delete(String(id));
+      });
+    });
+    let index = 0;
+    for (const binder of remaining.values()) rows[index++ % count].push(binder);
+    return rows;
+  }
+
+  function moveOnShelf(zone, id, row, position) {
+    const count = zone === "mobile" ? cabinetShelfCount : 3;
+    const layout = shelfLayout(zone, count);
+    const binder = layout.flat().find(b => String(b.id) === String(id));
+    if (!binder || row < 0 || row >= count) return;
+    layout.forEach(items => {
+      const index = items.findIndex(b => String(b.id) === String(id));
+      if (index >= 0) items.splice(index, 1);
+    });
+    layout[row].splice(Math.max(0, Math.min(position, layout[row].length)), 0, binder);
+    try {
+      localStorage.setItem("archive_shelf_layout_" + zone, JSON.stringify(layout.map(items => items.map(b => b.id))));
+    } catch { toast("Impossibile memorizzare la posizione.", true); return; }
+    renderAll();
+  }
+
+  function bindShelfDrops() {
+    const groups = [
+      ["scaffale", ["shelfRow1", "shelfRow2", "shelfRow3"]],
+      ["mobile", ["cabinetBindersRow", "cabinetBindersRow2"]]
+    ];
+    for (const [zone, ids] of groups) ids.forEach((id, row) => {
+      const element = $(id);
+      element.addEventListener("dragover", event => {
+        if (state.view !== zone) return;
+        event.preventDefault();
+        element.classList.add("shelf-drop-active");
+      });
+      element.addEventListener("dragleave", event => {
+        if (!element.contains(event.relatedTarget)) element.classList.remove("shelf-drop-active");
+      });
+      element.addEventListener("drop", event => {
+        element.classList.remove("shelf-drop-active");
+        if (state.view !== zone) return;
+        event.preventDefault();
+        const id = event.dataTransfer.getData("text/plain");
+        const spines = Array.from(element.querySelectorAll(".binder-spine")).filter(el => el.dataset.binderId !== id);
+        const index = spines.findIndex(el => {
+          const rect = el.getBoundingClientRect();
+          return event.clientX < rect.left + rect.width / 2;
+        });
+        moveOnShelf(zone, id, row, index < 0 ? spines.length : index);
+      });
+    });
+  }
+
+  function chooseBinderPosition(binder) {
+    const zone = binder.zone;
+    if (!["mobile", "scaffale"].includes(zone)) return;
+    const layout = shelfLayout(zone, zone === "mobile" ? cabinetShelfCount : 3);
+    const dialog = document.createElement("dialog");
+    dialog.className = "shelf-position-dialog";
+    dialog.innerHTML = '<form><h3>Posizione del faldone</h3><label>Mensola <select name="row"></select></label><label>Posizione <select name="position"></select></label><div><button type="button" class="btn small">Annulla</button> <button class="btn small primary">Sposta</button></div></form>';
+    const form = dialog.querySelector("form");
+    const rowSelect = form.elements.row;
+    const position = form.elements.position;
+    layout.forEach((items, index) => rowSelect.add(new Option("Mensola " + (index + 1), index)));
+    const current = layout.findIndex(items => items.some(b => b.id === binder.id));
+    rowSelect.value = String(Math.max(0, current));
+    function updatePositions() {
+      const items = layout[Number(rowSelect.value)].filter(b => b.id !== binder.id);
+      position.replaceChildren();
+      for (let i = 0; i <= items.length; i++) position.add(new Option(String(i + 1), i));
+      if (Number(rowSelect.value) === current) position.value = String(layout[current].findIndex(b => b.id === binder.id));
+    }
+    rowSelect.addEventListener("change", updatePositions);
+    updatePositions();
+    form.querySelector('button[type="button"]').onclick = () => dialog.close();
+    form.onsubmit = event => {
+      event.preventDefault();
+      moveOnShelf(zone, binder.id, Number(rowSelect.value), Number(position.value));
+      dialog.close();
+    };
+    dialog.addEventListener("close", () => dialog.remove(), {once: true});
+    document.body.appendChild(dialog);
+    dialog.showModal();
+  }
+
+  function renderCabinetShelves() {
+    const rows = [$("cabinetBindersRow"), $("cabinetBindersRow2")];
+    $("cabinetShelfCount").value = String(cabinetShelfCount);
+    $("cabinetMiddleShelf").hidden = cabinetShelfCount === 1;
+    rows[1].hidden = cabinetShelfCount === 1;
+    rows.forEach(row => row.replaceChildren());
+    const binders = state.binders.filter(b => b.zone === "mobile");
+    shelfLayout("mobile", cabinetShelfCount).forEach((items, index) =>
+      items.forEach(binder => rows[index].appendChild(createSpineElement(binder))));
+    rows.slice(0, cabinetShelfCount).forEach(row => {
+      if (!row.children.length) {
+        const empty = document.createElement("span");
+        empty.className = "cabinet-empty";
+        empty.textContent = "Nessun faldone";
+        row.appendChild(empty);
+      } else {
+        addDecoBooks(row, 2);
+      }
+    });
+  }
+
   function renderAll() {
     renderArchive();
     renderDeadlineCalendar();
@@ -529,22 +692,12 @@
     // Scaffale (3 shelves)
     const shelfRows = [$("shelfRow1"), $("shelfRow2"), $("shelfRow3")];
     shelfRows.forEach((r) => (r.innerHTML = ""));
-    const shelfBinders = state.binders.filter((b) => b.zone === "scaffale");
-    shelfBinders.forEach((b, idx) => {
-      shelfRows[idx % 3].appendChild(createSpineElement(b));
-    });
+    shelfLayout("scaffale", 3).forEach((items, index) =>
+      items.forEach(binder => shelfRows[index].appendChild(createSpineElement(binder))));
     shelfRows.forEach((r, idx) => addDecoBooks(r, Math.max(2, 5 - r.children.length - (idx % 2))));
 
     // Mobile con faldoni
-    const cabRow = $("cabinetBindersRow");
-    cabRow.innerHTML = "";
-    const mobileBinders = state.binders.filter((b) => b.zone === "mobile");
-    if (mobileBinders.length === 0) {
-      cabRow.innerHTML = `<span style="color:#b8a58d;font-size:11.5px;margin:auto;">Nessun faldone in evidenza</span>`;
-    } else {
-      mobileBinders.forEach((b) => cabRow.appendChild(createSpineElement(b)));
-      addDecoBooks(cabRow, 2);
-    }
+    renderCabinetShelves();
 
     // Scrivania (active folder cards)
     const deskRow = $("deskBindersRow");
@@ -624,6 +777,7 @@
 
     $("binderModalSwatch").style.background = binder.color || "#8b4528";
     $("binderModalZone").textContent = zoneLabel(binder.zone);
+    $("btnBinderPosition").hidden = !["mobile", "scaffale"].includes(binder.zone);
     $("btnArchiveCurrentBinder").hidden = binder.zone === "archivio";
     $("binderModalLocType").textContent = locLabel(binder.location_type, binder.cloud_provider);
     $("binderModalTitle").textContent = binder.name;
@@ -688,6 +842,14 @@
   }
 
   function renderWallGallery() {
+    const artwork = document.querySelector(".wall-artwork");
+    const artworkPhoto = $("wallArtworkPhoto");
+    const artworkUrl = state.wallPhotos.artwork || "";
+    artworkPhoto.classList.toggle("hidden", !artworkUrl);
+    artwork.querySelector("svg").classList.toggle("hidden", Boolean(artworkUrl));
+    $("resetArtwork").hidden = !artworkUrl;
+    if (artworkUrl) artworkPhoto.src = artworkUrl;
+    else artworkPhoto.removeAttribute("src");
     document.querySelectorAll(".gallery-frame[data-photo-slot]").forEach((frame) => {
       const slot = frame.dataset.photoSlot;
       const url = state.wallPhotos[slot] || "";
@@ -2014,6 +2176,15 @@
 
   // ==================== WIRE EVENTS ====================
   function bindEvents() {
+    $("deskOpenTodo").onclick = () => $("wallDeadlineCalendar").click();
+    $("deskOpenPaperAgenda").onclick = () => {
+      const now = new Date();
+      $("openPaperAgenda").dataset.day = now.getFullYear() + "-" + pad2(now.getMonth()+1) + "-" + pad2(now.getDate());
+      $("openPaperAgenda").click();
+    };
+    $("btnBinderPosition").onclick = () => {
+      if (state.currentBinder) chooseBinderPosition(state.currentBinder);
+    };
     $("protectBinder").onclick = () => {
       if (state.currentBinder) window.dispatchEvent(new CustomEvent("open-vault", {detail:state.currentBinder.path || ""}));
     };
@@ -2029,6 +2200,17 @@
     document.querySelectorAll("[data-view-target]").forEach((el) => {
       el.addEventListener("click", () => setView(el.dataset.viewTarget));
     });
+    for (const [id, view] of [["zoneScaffale", "scaffale"], ["zoneMobile", "mobile"]]) {
+      $(id).addEventListener("click", (event) => {
+        if (state.view !== "room") return;
+        if (event.target.closest("#shelfTimerClock")) return;
+        if (view === "mobile" && event.target.closest("#cabinetDoorLeft, #cabinetDoorRight, #btnToggleCabinet")) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const nav = document.querySelector('.hud-btn[data-view-target="' + view + '"]');
+        if (nav) nav.click();
+      }, true);
+    }
     document.querySelectorAll("[data-action='view-room']").forEach((el) => {
       el.addEventListener("click", () => setView("room"));
     });
@@ -2045,7 +2227,11 @@
     document.querySelectorAll("[data-extra-target]").forEach(b => b.onclick = () => setView(b.dataset.extraTarget));
     initExtraRooms();
 
-    $("btnAddMobileBinder").addEventListener("click", () => openBinderForm(null, "mobile"));
+    $("cabinetShelfCount").addEventListener("change", event => {
+      cabinetShelfCount = event.target.value === "2" ? 2 : 1;
+      try { localStorage.setItem("archive_cabinet_shelves", String(cabinetShelfCount)); } catch {}
+      renderCabinetShelves();
+    });
 
     // Lamp toggle
     $("btnToggleLamp").addEventListener("click", () => {
@@ -2187,6 +2373,18 @@
 
     // Right Wing: Gallery Wall Custom Photo Upload
     const wallInput = $("wallPhotoInput");
+    $("changeArtwork").onclick = () => {
+      state.pendingPhotoSlot = "artwork";
+      wallInput.click();
+    };
+    $("resetArtwork").onclick = async () => {
+      try {
+        await api("/api/wall-photos/artwork", {method: "DELETE"});
+        delete state.wallPhotos.artwork;
+        renderWallGallery();
+        toast("Quadro predefinito ripristinato.");
+      } catch (err) { toast(err.message, true); }
+    };
     document.querySelectorAll(".gallery-frame[data-photo-slot]").forEach((frame) => {
       frame.addEventListener("click", (e) => {
         if (e.target.closest(".frame-remove-btn")) return;
@@ -2408,6 +2606,29 @@
   // prospettiva animata possa spostare il bersaglio sotto il puntatore.
   function bindSceneControls() {
     const controls = [];
+    const artwork = document.querySelector(".wall-artwork");
+    const artworkActions = artwork.querySelector(".artwork-actions");
+    const artworkHit = document.createElement("div");
+    artworkHit.className = "artwork-screen-controls";
+    artworkHit.setAttribute("aria-label", "Comandi del quadro");
+    artworkHit.appendChild(artworkActions);
+    document.body.appendChild(artworkHit);
+    artworkHit.addEventListener("click", event => {
+      if (!event.target.closest("button")) $("changeArtwork").click();
+    });
+    function alignArtworkControls(view, lowerLimit) {
+      const rect = artwork.getBoundingClientRect();
+      const visible = view === "room" && rect.width > 0 && rect.height > 0 &&
+        rect.right > 0 && rect.left < innerWidth && rect.bottom > 0 && rect.top < lowerLimit;
+      artworkHit.hidden = !visible;
+      if (!visible) return;
+      const left = Math.max(0, rect.left), top = Math.max(0, rect.top);
+      Object.assign(artworkHit.style, {
+        left: left + "px", top: top + "px",
+        width: Math.min(innerWidth, rect.right) - left + "px",
+        height: Math.min(lowerLimit, rect.bottom) - top + "px"
+      });
+    }
     function activate(id, label, action) {
       const element = $(id);
       if (!element) return;
@@ -2420,11 +2641,13 @@
       hit.setAttribute("aria-label", label);
       hit.title = label;
       if (id === "roomLightSwitch") hit.setAttribute("role", "switch");
-      element.setAttribute("aria-hidden", "true");
-      element.tabIndex = -1;
+      if (!["shelfSceneTarget", "cabinetBody", "shelfTimerClock"].includes(id)) {
+        element.setAttribute("aria-hidden", "true");
+        element.tabIndex = -1;
+      }
       hit.addEventListener("click", event => {
         event.stopPropagation();
-        action();
+        action(event);
         if (id === "roomLightSwitch") {
           hit.setAttribute("aria-checked", String(!document.body.classList.contains("room-light-off")));
         }
@@ -2432,6 +2655,47 @@
       if (id === "roomLightSwitch") hit.setAttribute("aria-checked", "true");
       document.body.appendChild(hit);
       controls.push({element, hit});
+      return hit;
+    }
+    // Il bersaglio sul piano dello schermo segue lo scaffale durante
+    // l'animazione della prospettiva e riceve il clic in tutta la sua area.
+    const shelfHit = activate("shelfSceneTarget", "Apri Scaffale", () => {
+      document.querySelector('.hud-btn[data-view-target="scaffale"]').click();
+    });
+    activate("shelfTimerClock", "Orologio e timer", () => $("shelfTimerClock").click());
+    function mobileSpineAt(event) {
+      if (!state.cabinetOpen || !event || (event.type === "click" && !event.detail)) return null;
+      return Array.from(document.querySelectorAll("#cabinetBody .binder-spine")).find(el => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && event.clientX >= r.left && event.clientX <= r.right &&
+          event.clientY >= r.top && event.clientY <= r.bottom;
+      });
+    }
+    const mobileHit = activate("cabinetBody", "Apri Mobile", event => {
+      const spine = mobileSpineAt(event);
+      if (spine) {
+        const binder = state.binders.find(b => String(b.id) === spine.dataset.binderId);
+        if (binder) { openBinderModal(binder); return; }
+      }
+      document.querySelector('.hud-btn[data-view-target="mobile"]').click();
+    });
+    if (mobileHit) {
+      mobileHit.addEventListener("pointermove", event => {
+        const spine = mobileSpineAt(event);
+        mobileHit.title = spine?.getAttribute("aria-label") || "Apri Mobile";
+        mobileHit.setAttribute("aria-label", spine ? "Apri " + mobileHit.title : "Apri Mobile");
+      });
+    }
+    if (shelfHit) {
+      shelfHit.addEventListener("pointermove", event => {
+        const spine = Array.from(document.querySelectorAll("#shelfSceneTarget .binder-spine"))
+          .find(el => {
+            const r = el.getBoundingClientRect();
+            return event.clientX >= r.left && event.clientX <= r.right &&
+              event.clientY >= r.top && event.clientY <= r.bottom;
+          });
+        shelfHit.title = spine?.getAttribute("aria-label") || "Apri Scaffale";
+      });
     }
     activate("roomLightSwitch", "Luce della stanza", () => {
       const off = document.body.classList.toggle("room-light-off");
@@ -2446,10 +2710,16 @@
       const desk = document.querySelector(".desk-surface");
       const lowerLimit = desk && document.body.dataset.deskHidden !== "true"
         ? Math.min(innerHeight, desk.getBoundingClientRect().top) : innerHeight;
+      alignArtworkControls(view, lowerLimit);
       const bounds = controls.map(({element}) => element.getBoundingClientRect());
       for (const [index, {hit}] of controls.entries()) {
         const rect = bounds[index];
-        const visible = (view === "room" || view === "mobile") &&
+        const control = hit.dataset.sceneControl;
+        const doorControl = control === "cabinetDoorLeft" || control === "cabinetDoorRight";
+        const visible = !(doorControl && state.cabinetOpen) &&
+          (control === "cabinetBody" ? (view === "room" || view === "scaffale") :
+          control === "shelfSceneTarget" ? view === "room" :
+          control === "shelfTimerClock" ? (view === "room" || view === "scaffale") : (view === "room" || view === "mobile")) &&
           rect.width > 0 && rect.height > 0 && rect.right > 0 && rect.left < innerWidth &&
           rect.bottom > 0 && rect.top < lowerLimit;
         hit.hidden = !visible;
@@ -2467,6 +2737,31 @@
   }
 
   bindSceneControls();
+  async function checkReleaseInfo() {
+    try {
+      const info = await api("/api/release-status");
+      $("currentAppVersion").textContent = info.current;
+      const available = Boolean(info.update_available);
+      $("btnOpenHelp").classList.toggle("release-available", available);
+      $("btnOpenHelp").title = available ? "Nuova versione " + info.latest + " disponibile" : "Guida e informazioni su MyDigitalArchive";
+      $("btnOpenHelp").setAttribute("aria-label", $("btnOpenHelp").title);
+      $("releaseInfo").classList.toggle("release-available", available);
+      $("openReleasePage").hidden = !available;
+      $("releaseStatus").textContent = !info.latest ? "Impossibile verificare GitHub al momento."
+        : !info.comparable ? "Ultima release disponibile " + info.latest + "."
+        : available ? "Nuova versione disponibile " + info.latest
+        : "Ultima release " + info.latest + ". La versione installata è aggiornata.";
+      $("openReleasePage").onclick = async () => {
+        try {
+          await api("/api/tools/open-url", {method: "POST", body: {url: info.url}});
+        } catch (err) { toast(err.message, true); }
+      };
+    } catch {
+      $("releaseStatus").textContent = "Impossibile verificare la versione al momento.";
+    }
+  }
+  checkReleaseInfo();
+  setInterval(checkReleaseInfo, 3600000);
   // Init
   try {
     applyTheme(localStorage.getItem("archivio_theme") || "studio");

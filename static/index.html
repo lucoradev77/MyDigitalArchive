@@ -7,9 +7,9 @@
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
   <link rel="stylesheet" href="/static/notebooks.css">
   <link rel="stylesheet" href="/static/backup.css">
-  <link rel="stylesheet" href="/static/styles.css?v=14" />
-  <link rel="stylesheet" href="/static/rooms.css?v=29" />
-<link rel="stylesheet" href="/static/room-furnishings.css?v=16" />
+  <link rel="stylesheet" href="/static/styles.css?v=29" />
+  <link rel="stylesheet" href="/static/rooms.css?v=31" />
+<link rel="stylesheet" href="/static/room-furnishings.css?v=19" />
   <link rel="stylesheet" href="/static/paper-agenda.css?v=1" />
 <link rel="stylesheet" href="/static/connections.css?v=2" />
 <link rel="stylesheet" href="/static/relax.css?v=9" />
@@ -140,7 +140,8 @@
           </div>
 
           <!-- Framed Home / Index Board on the wall -->
-          <div class="wall-artwork" aria-label="Dipinto di un paesaggio montano" role="img">
+          <div class="wall-artwork" tabindex="0" aria-label="Quadro della stanza">
+            <img id="wallArtworkPhoto" class="hidden" alt="Foto del quadro">
             <svg viewBox="0 0 360 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
               <defs><linearGradient id="paintingSky" x2="0" y2="1"><stop stop-color="#637b87"/><stop offset=".65" stop-color="#e7b779"/><stop offset="1" stop-color="#ba7953"/></linearGradient></defs>
               <rect width="360" height="130" fill="url(#paintingSky)"/>
@@ -151,6 +152,10 @@
               <path d="M0 106Q70 83 155 102T360 93V130H0Z" fill="#263e3a"/>
               <path d="M0 120Q105 98 210 113T360 108V130H0Z" fill="#334b45"/>
             </svg>
+            <div class="artwork-actions">
+              <button type="button" id="changeArtwork">Scegli foto</button>
+              <button type="button" id="resetArtwork" hidden>Ripristina</button>
+            </div>
           </div>
 
           <!-- ===== SCAFFALE (Bookshelf — Da conservare) ===== -->
@@ -162,8 +167,13 @@
             </button>
             <button type="button" class="plaque-rename" data-rename-zone="scaffale" aria-label="Rinomina scaffale" title="Rinomina scaffale">✎</button>
             </div>
-            <div class="shelf-frame">
+            <div class="shelf-frame" id="shelfSceneTarget">
               <div class="shelf-crown">
+                <button type="button" class="shelf-timer-clock" id="shelfTimerClock" title="Apri timer" aria-label="Apri timer dello scaffale">
+                  <span class="clock-face" aria-hidden="true">◷</span>
+                  <span id="shelfClockTime">--:--</span>
+                  <span id="shelfTimerReadout" hidden></span>
+                </button>
                 <!-- Decorative Plant 1: Trailing Pothos on left -->
                 <div class="furniture-plant plant-shelf-left" aria-hidden="true">
                   <svg viewBox="0 0 84 72" width="66" height="58">
@@ -266,10 +276,18 @@
                 </button>
               </div>
               <div class="cabinet-interior">
-                <div class="cabinet-shelf-inner" id="cabinetBindersRow"></div>
+                <div class="cabinet-shelves">
+                  <div class="cabinet-shelf-inner" id="cabinetBindersRow"></div>
+                  <div class="cabinet-shelf-divider" id="cabinetMiddleShelf" hidden></div>
+                  <div class="cabinet-shelf-inner" id="cabinetBindersRow2" hidden></div>
+                </div>
                 <div class="cabinet-shelf-divider"></div>
                 <div class="cabinet-drawer-hint">
-                  <button class="mini-ghost-btn" id="btnAddMobileBinder">+ Aggiungi faldone in evidenza</button>
+                  <label for="cabinetShelfCount">Mensole</label>
+                  <select id="cabinetShelfCount">
+                    <option value="1">1 mensola</option>
+                    <option value="2">2 mensole</option>
+                  </select>
                 </div>
               </div>
 
@@ -307,6 +325,14 @@
     <section class="furniture desk-surface" id="zoneScrivania" aria-label="Scrivania pratiche in corso">
       <div class="desk-light-pool" aria-hidden="true"></div>
       <div class="desk-top">
+        <aside class="desk-todo" aria-label="Agenda e To-Do">
+          <button type="button" id="deskOpenTodo" title="Apri To-Do" aria-label="Apri To-Do">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="6" width="32" height="38" rx="4" fill="#e9d2a4" stroke="#ad8147" stroke-width="2"/><rect x="16" y="3" width="16" height="7" rx="3" fill="#a87e47"/><path d="m13 19 3 3 5-6m-8 15 3 3 5-6M24 20h10m-10 12h10" stroke="#624323" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" id="deskOpenPaperAgenda" title="Apri l’agenda cartacea di oggi" aria-label="Apri l’agenda cartacea di oggi">
+            <svg viewBox="0 0 84 54" aria-hidden="true"><path d="M3 9Q20 3 41 13Q62 3 81 9V46Q60 40 41 50Q20 40 3 46Z" fill="#79502f" stroke="#b88a4d" stroke-width="2"/><path d="M7 6Q24 1 41 12V45Q23 36 7 41ZM41 12Q61 1 77 6V41Q60 36 41 45Z" fill="#eddbb6" stroke="#bd9b66"/><path d="M12 15Q24 13 35 19M12 21Q24 19 35 25M12 27Q24 25 35 31M47 19Q60 12 72 15M47 25Q60 18 72 21M47 31Q60 24 72 27" fill="none" stroke="#aa8c61" stroke-width="1.5"/><path d="M40 11L43 12V47L40 50Z" fill="#9d4030"/></svg>
+          </button>
+        </aside>
         <div class="desk-blotter">
           <div class="blotter-header">
             <button class="zone-plaque desk-plaque" data-view-target="scrivania">
@@ -413,9 +439,6 @@
           </button>
           </div>
 
-          <button type="button" class="desk-expand-hint" data-view-target="scrivania" title="Espandi la scrivania">
-            <span aria-hidden="true">⌄</span> Espandi scrivania
-          </button>
           <!-- Live Brass Desk Clock (shown in expanded Scrivania view) -->
           <div class="desk-clock" id="deskClock" aria-label="Orologio da scrivania">
             <svg class="clock-face" viewBox="0 0 120 120" width="94" height="94" aria-hidden="true">
@@ -463,6 +486,10 @@
           <button type="button" class="desk-md-link" data-view-target="mdeditor" title="Apri MD Editor">
             <span class="desk-md-icon" aria-hidden="true">M↓</span>
             <span><strong>MD Editor</strong><small>Modifica file Markdown →</small></span>
+          </button>
+          <button type="button" class="desk-md-link desk-code-link" id="openCodeGenerator">
+            <span class="desk-md-icon" aria-hidden="true">▦</span>
+            <span><strong>Generatore codici</strong><small>QR e codici a barre</small></span>
           </button>
 
           <!-- Decorative Stationery (visible when desk is expanded) -->
@@ -1048,6 +1075,45 @@
   </dialog>
 
   <!-- ==================== MODAL: OPEN RING-BINDER VIEWER ==================== -->
+  <dialog id="codeGeneratorDialog" class="shelf-timer-dialog code-generator-dialog">
+    <form id="codeGeneratorForm">
+      <h2>Generatore codici</h2>
+      <label>Tipo
+        <select id="codeKind">
+          <option value="qr">QR Code</option>
+          <option value="code128">Code 128</option>
+          <option value="ean13">EAN-13</option>
+        </select>
+      </label>
+      <label>Contenuto <textarea id="codeValue" maxlength="2000" rows="3" required placeholder="Testo, URL o codice"></textarea></label>
+      <button class="btn primary" type="submit">Genera immagine</button>
+      <div class="code-preview"><img id="codePreview" alt="Anteprima del codice generato" hidden></div>
+      <p id="codeStatus" role="status"></p>
+      <div class="timer-actions">
+        <button type="button" class="btn" id="copyCodeImage" disabled>Copia immagine</button>
+        <button type="button" class="btn" id="closeCodeGenerator">Chiudi</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="shelfTimerDialog" class="shelf-timer-dialog">
+    <form id="shelfTimerForm">
+      <h2>Timer</h2>
+      <output id="shelfTimerDisplay" aria-live="off">00:00</output>
+      <div class="timer-inputs">
+        <label>Minuti <input id="shelfTimerMinutes" type="number" min="0" max="999" value="25" required></label>
+        <label>Secondi <input id="shelfTimerSeconds" type="number" min="0" max="59" value="0" required></label>
+      </div>
+      <p id="shelfTimerStatus" role="status">Imposta la durata.</p>
+      <div class="timer-actions">
+        <button type="submit" class="btn primary" id="startShelfTimer">Avvia</button>
+        <button type="button" class="btn" id="pauseShelfTimer">Pausa</button>
+        <button type="button" class="btn" id="stopShelfTimer">Ferma</button>
+        <button type="button" class="btn" id="closeShelfTimer">Chiudi</button>
+      </div>
+    </form>
+  </dialog>
+
   <div class="modal-backdrop hidden" id="binderModal">
     <div class="binder-book" role="dialog" aria-modal="true" aria-labelledby="binderModalTitle">
       <button class="modal-close" data-close="binderModal" aria-label="Chiudi faldone">✕</button>
@@ -1070,6 +1136,7 @@
             <p class="binder-desc" id="binderModalDesc"></p>
           </div>
           <div class="binder-header-actions">
+            <button type="button" class="btn small" id="btnBinderPosition" hidden>Posizione</button>
             <button class="icon-btn" id="protectBinder" title="Proteggi la cartella con FolderEncrypt">🔐</button>
             <button type="button" class="btn small" id="btnArchiveCurrentBinder">Sposta in Archivio</button>
             <button class="icon-btn" id="btnEditCurrentBinder" title="Modifica faldone">✎</button>
@@ -1289,8 +1356,8 @@
             <label for="bfZone">Posizione nella stanza</label>
             <select id="bfZone">
               <option value="scrivania">Scrivania (in corso)</option>
-              <option value="mobile">Mobile faldoni (in evidenza)</option>
-              <option value="scaffale" selected>Scaffale (da conservare)</option>
+              <option value="mobile">Mobile faldoni</option>
+              <option value="scaffale" selected>Scaffale</option>
               <option value="archivio">Solo Archivio globale</option>
             </select>
           </div>
@@ -1472,6 +1539,12 @@
             <li><code>1</code>–<code>4</code>: cambia zona · <code>Esc</code>: chiude la finestra aperta o torna alla stanza.</li>
           </ul>
         </section>
+        <section class="help-section release-info" id="releaseInfo">
+          <h3>Versione e aggiornamenti</h3>
+          <p>Versione attuale <strong id="currentAppVersion">…</strong></p>
+          <p id="releaseStatus" role="status">Controllo della release GitHub…</p>
+          <button type="button" class="btn small primary" id="openReleasePage" hidden>Scarica dalla release GitHub</button>
+        </section>
       </div>
     </div>
   </div>
@@ -1510,7 +1583,9 @@
   <!-- Toast notifications -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-<script src="/static/app.js?v=35"></script>
+<script src="/static/app.js?v=51"></script>
+<script src="/static/shelf-timer.js?v=2"></script>
+<script src="/static/code-generator.js?v=1"></script>
   <script src="/static/connections.js?v=1"></script>
 <script src="/static/relax.js?v=5"></script>
   <script src="/static/choices/js/lib/markdown-engine.js"></script>

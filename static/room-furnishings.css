@@ -158,7 +158,13 @@ body[data-view="scrivania"] .desk-md-link {display:flex}
 }
 body[data-view="room"] .desk-mode-switch,
 body[data-view="scrivania"] .desk-mode-switch {display:flex}
-body[data-view="scrivania"] .desk-mode-switch {bottom:calc(76vh - 162px)}
+body[data-view="room"] .desk-mode-switch {left:8px;width:130px;box-sizing:border-box}
+body[data-view="scrivania"] .desk-mode-switch {
+  bottom:calc(76vh - 162px);
+  left:8px;
+  width:130px;
+  box-sizing:border-box;
+}
 body[data-desk-hidden="true"] .desk-mode-switch {bottom:14px}
 .desk-mode-rocker {
   width:32px;
@@ -187,3 +193,5 @@ body[data-desk-hidden="true"] .desk-mode-switch {bottom:14px}
 /* Le due zone restano accessibili dalla barra superiore. */
 .scaffale > .plaque-group,
 .mobile-cabinet > .plaque-group {visibility:hidden;pointer-events:none}
+body[data-view="room"] #zoneScaffale,
+body[data-view="room"] #zoneMobile { pointer-events: auto; cursor: pointer; }

@@ -1,11 +1,12 @@
 # -*- mode: python ; coding: utf-8 -*-
 from pathlib import Path
 from importlib.util import find_spec
-from PyInstaller.utils.hooks import collect_all, collect_data_files
+from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_submodules
 
-datas = [('static', 'static')]
+datas = [('static', 'static'), ('VERSION', '.')]
 binaries = []
 hiddenimports = []
+hiddenimports += collect_submodules('barcode')
 for package in ('webview', 'pythonnet', 'clr_loader'):
     package_data, package_binaries, package_imports = collect_all(package)
     datas += package_data
