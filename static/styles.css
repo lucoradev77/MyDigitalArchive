@@ -753,6 +753,24 @@ body[data-time="notte"] .sunbeam-wash {
   justify-content: space-between;
   padding: 6px 10px 0;
 }
+.shelf-radio {
+  position: absolute;
+  right: 3%;
+  bottom: 35%;
+  width: clamp(70px, 12%, 145px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 8;
+  filter: drop-shadow(0 4px 4px #0008);
+}
+.shelf-radio svg { width: 100%; display: block; }
+.shelf-radio:hover, .shelf-radio:focus-visible { outline: 2px solid #e6b866; border-radius: 6px; }
+.radio-dialog .radio-stations { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.radio-dialog > button { margin-top: 8px; }
+#exitDesktopApp[hidden] { display: none; }
+.hud-action-btn.app-exit { font-size: 11px; padding: 5px 10px; }
 .shelf-crown {
   position: absolute;
   top: -20px; left: -18px; right: -18px;

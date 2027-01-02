@@ -2203,7 +2203,7 @@
     for (const [id, view] of [["zoneScaffale", "scaffale"], ["zoneMobile", "mobile"]]) {
       $(id).addEventListener("click", (event) => {
         if (state.view !== "room") return;
-        if (event.target.closest("#shelfTimerClock")) return;
+        if (event.target.closest("#shelfTimerClock, #shelfRadio")) return;
         if (view === "mobile" && event.target.closest("#cabinetDoorLeft, #cabinetDoorRight, #btnToggleCabinet")) return;
         event.preventDefault();
         event.stopPropagation();
@@ -2270,6 +2270,23 @@
 
     // Help / About (?) button
     $("btnOpenHelp").addEventListener("click", () => openModal("helpModal"));
+    $("shelfRadio").onclick = () => $("radioDialog").showModal();
+    $("closeRadio").onclick = () => $("radioDialog").close();
+    document.querySelectorAll("[data-radio-url]").forEach(button => {
+      button.onclick = async () => {
+        try {
+          await api("/api/tools/open-url", {method: "POST", body: {url: button.dataset.radioUrl}});
+          $("radioStatus").textContent = "Servizio aperto nel browser.";
+        } catch (err) { $("radioStatus").textContent = err.message; }
+      };
+    });
+    const enableDesktopExit = () => {
+      if (!window.pywebview?.api?.exit_app) return;
+      $("exitDesktopApp").hidden = false;
+      $("exitDesktopApp").onclick = () => window.pywebview.api.exit_app();
+    };
+    window.addEventListener("pywebviewready", enableDesktopExit);
+    enableDesktopExit();
 
     // Antique Brass Globe -> Google Maps (via backend webbrowser.open + fallback)
     $("btnOpenMaps").addEventListener("click", async (e) => {
@@ -2663,6 +2680,7 @@
       document.querySelector('.hud-btn[data-view-target="scaffale"]').click();
     });
     activate("shelfTimerClock", "Orologio e timer", () => $("shelfTimerClock").click());
+    activate("shelfRadio", "Apri radio", () => $("shelfRadio").click());
     function mobileSpineAt(event) {
       if (!state.cabinetOpen || !event || (event.type === "click" && !event.detail)) return null;
       return Array.from(document.querySelectorAll("#cabinetBody .binder-spine")).find(el => {
@@ -2719,7 +2737,7 @@
         const visible = !(doorControl && state.cabinetOpen) &&
           (control === "cabinetBody" ? (view === "room" || view === "scaffale") :
           control === "shelfSceneTarget" ? view === "room" :
-          control === "shelfTimerClock" ? (view === "room" || view === "scaffale") : (view === "room" || view === "mobile")) &&
+          ["shelfTimerClock", "shelfRadio"].includes(control) ? (view === "room" || view === "scaffale") : (view === "room" || view === "mobile")) &&
           rect.width > 0 && rect.height > 0 && rect.right > 0 && rect.left < innerWidth &&
           rect.bottom > 0 && rect.top < lowerLimit;
         hit.hidden = !visible;

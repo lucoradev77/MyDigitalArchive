@@ -73,6 +73,10 @@ def run_tray(app, url, open_browser=None, start_in_tray=False):
                     fit_to_work_area()
                 return self._fullscreen
 
+            def exit_app(self):
+                threading.Thread(target=exit_archive, args=(icon, None), daemon=True).start()
+                return True
+
             def copy_code_image(self, png_base64):
                 from System import Action, Convert
                 from System.Drawing import Bitmap, Image as DrawingImage

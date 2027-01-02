@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
   <link rel="stylesheet" href="/static/notebooks.css">
   <link rel="stylesheet" href="/static/backup.css">
-  <link rel="stylesheet" href="/static/styles.css?v=30" />
+  <link rel="stylesheet" href="/static/styles.css?v=31" />
   <link rel="stylesheet" href="/static/rooms.css?v=31" />
 <link rel="stylesheet" href="/static/room-furnishings.css?v=20" />
   <link rel="stylesheet" href="/static/paper-agenda.css?v=1" />
@@ -87,6 +87,7 @@
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
         <span>Nuovo faldone</span>
       </button>
+      <button class="hud-action-btn app-exit" id="exitDesktopApp" type="button" title="Chiudi l’app" hidden>Uscita</button>
     </div>
   </header>
 
@@ -206,6 +207,18 @@
               <div class="shelf-row" id="shelfRow1" data-zone-click="scaffale"></div>
               <div class="shelf-plank"></div>
               <div class="shelf-row" id="shelfRow2" data-zone-click="scaffale"></div>
+              <button type="button" class="shelf-radio" id="shelfRadio" title="Apri radio" aria-label="Apri radio">
+                <svg viewBox="0 0 140 70" aria-hidden="true">
+                  <path d="M92 15 119 2" stroke="#c7ab79" stroke-width="2"/>
+                  <rect x="3" y="13" width="134" height="53" rx="8" fill="#62402a" stroke="#bc9054" stroke-width="2"/>
+                  <rect x="10" y="20" width="65" height="38" rx="4" fill="#30251b"/>
+                  <g stroke="#97764b" stroke-width="2"><path d="M16 27h53M16 33h53M16 39h53M16 45h53M16 51h53"/></g>
+                  <rect x="82" y="21" width="46" height="13" rx="2" fill="#d2b776"/>
+                  <path d="M87 28h36M98 23v10" stroke="#62452d" stroke-width="1.5"/>
+                  <circle cx="92" cy="48" r="7" fill="#b68b4e" stroke="#352316" stroke-width="2"/>
+                  <circle cx="118" cy="48" r="7" fill="#b68b4e" stroke="#352316" stroke-width="2"/>
+                </svg>
+              </button>
               <div class="shelf-plank"></div>
               <div class="shelf-row" id="shelfRow3" data-zone-click="scaffale"></div>
               <div class="shelf-base"></div>
@@ -1075,6 +1088,18 @@
   </dialog>
 
   <!-- ==================== MODAL: OPEN RING-BINDER VIEWER ==================== -->
+  <dialog id="radioDialog" class="shelf-timer-dialog radio-dialog">
+    <h2>Radio dello scaffale</h2>
+    <p>Scegli un servizio per ascoltare nel browser.</p>
+    <div class="radio-stations">
+      <button type="button" class="btn" data-radio-url="https://www.rds.it/">RDS</button>
+      <button type="button" class="btn" data-radio-url="https://www.radioitalia.it/">Radio Italia</button>
+      <button type="button" class="btn" data-radio-url="https://open.spotify.com/">Spotify</button>
+    </div>
+    <p id="radioStatus" role="status"></p>
+    <button type="button" class="btn" id="closeRadio">Chiudi</button>
+  </dialog>
+
   <dialog id="codeGeneratorDialog" class="shelf-timer-dialog code-generator-dialog">
     <form id="codeGeneratorForm">
       <h2>Generatore codici</h2>
@@ -1583,7 +1608,7 @@
   <!-- Toast notifications -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-<script src="/static/app.js?v=51"></script>
+<script src="/static/app.js?v=52"></script>
 <script src="/static/shelf-timer.js?v=2"></script>
 <script src="/static/code-generator.js?v=1"></script>
   <script src="/static/connections.js?v=1"></script>
