@@ -246,3 +246,9 @@ body[data-view="room"] #zoneMobile { pointer-events: auto; cursor: pointer; }
 .desk-mode-rocker button:hover,.desk-mode-rocker button:focus-visible {background:#f3d28f;outline:2px solid #fff0c8;outline-offset:-3px}
 .desk-mode-switch .desk-mode-rocker::before,
 .desk-mode-switch .desk-mode-rocker::after {content:none}
+
+.desk-mode-switch .desk-mode-rocker {width:78px}
+.desk-mode-switch[data-mode="compact"] #deskModeCenter {
+  background:linear-gradient(#f4d594,#c59848);
+  box-shadow:inset 0 0 0 2px #8f632a;
+}

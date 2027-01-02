@@ -2269,6 +2269,11 @@
       }
       updateDeskModeSwitch();
     };
+    $("deskModeCenter").onclick = () => {
+      deskWasReduced = false;
+      setView("room");
+      updateDeskModeSwitch();
+    };
     $("deskModeRight").onclick = () => {
       if (!state.deskHidden) {
         if (state.view === "scrivania") setView("room");

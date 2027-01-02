@@ -3455,3 +3455,30 @@ body[data-theme="chiaro"] #exitChoiceError {color:#9e271e}
 
 /* Più spazio tra gli oggetti della cancelleria. */
 .desk-stationery svg {width:100%;max-width:none;margin-left:0}
+
+/* Rivestimento uniforme anche con la luce generale spenta. */
+body.room-light-off .room-viewport::after {
+  background:rgba(35,24,16,.36);
+}
+body.room-light-off .lamp-wall-glow {opacity:0}
+body[data-theme="studio"] .wainscoting,
+body:not([data-theme="chiaro"]):not([data-theme="notte"]):not([data-theme="smeraldo"]) .wainscoting {
+  background:
+    linear-gradient(180deg,#ffffff0c,transparent 35%,#1b100b20),
+    repeating-linear-gradient(90deg,#35251a 0 118px,#261b13 118px 124px);
+  border-top-color:#67462d;
+}
+
+/* Piano in noce scuro, distinto dal rivestimento della parete. */
+body[data-theme="studio"] .desk-surface .desk-top,
+body[data-theme="studio"][data-material] .desk-surface .desk-top {
+  background:
+    linear-gradient(180deg,#c59b7320,transparent 24%),
+    repeating-linear-gradient(90deg,#ffffff06 0 2px,transparent 2px 48px),
+    linear-gradient(180deg,#80583c 0%,#67432e 55%,#493021 100%);
+  border-top:3px solid #b18b63;
+  box-shadow:0 -16px 38px #0006,inset 0 2px 0 #d9b48b33;
+}
+body[data-theme="studio"] .desk-surface .desk-front-edge {
+  background:linear-gradient(#765039,#422b1f);
+}
